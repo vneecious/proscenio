@@ -19,6 +19,7 @@
     "test:visual": "vitest run --config vitest.visual.config.ts",
     "test:package": "node scripts/test-package.mjs",
     "check": "npm run typecheck && npm run lint && npm run test",
+    "gallery": "node scripts/slide-gallery.mjs && prettier --write README.md",
     "bundle": "node scripts/bundle.mjs",
     "slides": "node packages/cli/dist/main.js"
   },
