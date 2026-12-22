@@ -53,7 +53,7 @@ function variables({ fonts }: Brand, theme: Theme): string {
     '--border': border,
     '--neutral': neutral,
     '--background': theme.background[1],
-    '--font': `"${fonts.family}",${fonts.office},sans-serif`,
+    '--font': `"${fonts.family}",Arial,sans-serif`,
   });
   return `:root{${values}}`;
 }

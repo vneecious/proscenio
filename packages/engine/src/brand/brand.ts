@@ -8,7 +8,9 @@ import { InputError, schemaError } from '../errors.js';
 import { BACKGROUNDS } from '../layout/scene.js';
 import { ARIAL } from '../text/arial-metrics.js';
 import type { FamilyMetrics, FontMetrics } from '../text/measure.js';
+import { fromBase64 } from '../render/bytes.js';
 import { contrast, legibleOn, mix, textOn } from './colors.js';
+import { forbidsEmbedding, readOfficeFont, type OfficeFont } from './office-fonts.js';
 
 const INK = '#0b1016';
 const WHITE = '#ffffff';
@@ -147,8 +149,17 @@ export const brandSchema = z.strictObject({
       mono: fontName.optional(),
       office: fontName
         .optional()
-        .describe('Font used in PowerPoint. It must exist on the computers of whoever opens it'),
+        .describe('Font of the whole PowerPoint file. The fonts of the brand when omitted'),
       officeMono: fontName.optional(),
+      officeFiles: z
+        .array(z.strictObject({ family: fontName, bold: z.boolean().optional(), file: z.string() }))
+        .refine(
+          (files) =>
+            new Set(files.map(({ family, bold }) => `${family}|${bold ?? false}`)).size === files.length,
+          'has the same face twice',
+        )
+        .optional()
+        .describe('TrueType files (.ttf), regular and bold, that go inside the PowerPoint file'),
       web: z.boolean().optional().describe('Loads the families from Google Fonts instead of files'),
       files: z
         .array(
@@ -279,10 +290,14 @@ export interface Brand {
   mode: ThemeMode;
   themes: Record<ThemeMode, Theme>;
   sizes: BrandSizes;
-  fonts: Required<Omit<NonNullable<BrandData['fonts']>, 'heading' | 'web'>> & {
+  fonts: Required<Omit<NonNullable<BrandData['fonts']>, 'heading' | 'web' | 'officeFiles'>> & {
     heading?: string;
+    /** Font of the titles in PowerPoint. */
+    officeHeading: string;
     web: boolean;
   };
+  /** Faces that go inside the PowerPoint file. */
+  officeFonts: OfficeFont[];
   logo: BrandLogo | null;
   art: NonNullable<BrandData['art']>;
   openings: Record<string, BrandOpening>;
@@ -462,6 +477,28 @@ function prepareLogo(logo: NonNullable<BrandData['logo']>, assets: BrandAssets):
   };
 }
 
+function fontWarnings(fonts: Brand['fonts'], embedded: OfficeFont[]): string[] {
+  const names = [...new Set([fonts.office, fonts.officeHeading])].filter((name) => name !== 'Arial');
+  const files = (name: string) => embedded.filter(({ family }) => family === name);
+  return [
+    ...names
+      .filter((name) => name !== fonts.family && name !== fonts.heading)
+      .map((name) => `fonts.office: "${name}" is not measured, so text may leave its box in PowerPoint`),
+    ...names
+      .filter((name) => files(name).length < 2)
+      .map(
+        (name) =>
+          `fonts.officeFiles: without the regular and bold files of "${name}", whoever does not have it installed sees another font in PowerPoint`,
+      ),
+    ...embedded
+      .filter(forbidsEmbedding)
+      .map(
+        ({ family }) =>
+          `fonts.officeFiles: the file of "${family}" says it may not be embedded, and PowerPoint ignores it. Ask the owner of the font for a version that may`,
+      ),
+  ];
+}
+
 /** Advance widths of the brand fonts, produced by measuring them in a browser. */
 export interface MeasuredFonts {
   screen: FamilyMetrics;
@@ -485,7 +522,20 @@ export function createBrand(
   icons: unknown = {},
 ): Brand {
   const data = parseBrand(input);
-  const { fonts } = data;
+  const { officeFiles = [], ...given } = data.fonts ?? {};
+  const fonts: Brand['fonts'] = {
+    family: 'Arial',
+    mono: 'monospace',
+    office: given.family ?? 'Arial',
+    officeHeading: given.office ?? given.heading ?? given.family ?? 'Arial',
+    officeMono: 'Courier New',
+    files: [],
+    web: false,
+    ...given,
+  };
+  const officeFonts = officeFiles.map((entry) =>
+    readOfficeFont(entry, fromBase64(assets.base64(entry.file))),
+  );
   const themes = createThemes(data.colors);
   const palettes = Object.fromEntries(
     Object.entries(data.palettes ?? {}).map(([name, value]) => [name, createPalette(value, data)]),
@@ -512,21 +562,14 @@ export function createBrand(
       grow: [4, 2, 0],
       ...data.sizes,
     },
-    fonts: {
-      family: 'Arial',
-      mono: 'monospace',
-      office: 'Arial',
-      officeMono: 'Courier New',
-      files: [],
-      web: false,
-      ...fonts,
-    },
+    fonts,
+    officeFonts,
     logo: data.logo ? prepareLogo(data.logo, assets) : null,
     art: data.art ?? {},
     openings,
     palettes,
     guidelines: data.guidelines ?? [],
-    metrics: { screen: measured?.screen ?? paddedArial(), heading: measured?.heading, office: ARIAL },
+    metrics: { screen: measured?.screen ?? paddedArial(), heading: measured?.heading, fallback: ARIAL },
     icons: parseIcons(icons),
     assets,
     warnings: [
@@ -535,6 +578,7 @@ export function createBrand(
         contrastWarnings(palette.themes).map((warning) => `palette ${name}, ${warning}`),
       ),
       ...openingWarnings(openings),
+      ...fontWarnings(fonts, officeFonts),
     ],
   };
 }

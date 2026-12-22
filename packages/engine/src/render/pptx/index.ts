@@ -26,6 +26,7 @@ import {
   setPageNumber,
   TITLE_PLACEHOLDER,
 } from './elements.js';
+import { embedFonts } from './embedded-fonts.js';
 import { postProcess, titleOf } from './post-process.js';
 import { createPptx, type MasterObject, type Pptx, type PptxSlide } from './pptxgen.js';
 import { hex, inches, points } from './units.js';
@@ -61,7 +62,7 @@ export async function renderPptx({ deck, scenes, brand, files, platform }: PptxI
   pptx.title = deck.title;
   pptx.author = brand.name;
   pptx.company = brand.name;
-  pptx.theme = { headFontFace: brand.fonts.office, bodyFontFace: brand.fonts.office };
+  pptx.theme = { headFontFace: brand.fonts.officeHeading, bodyFontFace: brand.fonts.office };
 
   const masters = await defineMasters(pptx, scenes, brand, platform);
   const logos = await drawLogos(scenes, brand, platform);
@@ -83,6 +84,7 @@ export async function renderPptx({ deck, scenes, brand, files, platform }: PptxI
   }
   const zip = await JSZip.loadAsync(await pptx.write({ outputType: 'uint8array' }));
   await postProcess(zip, { scenes, elementsByName, language: deck.language ?? brand.language });
+  await embedFonts(zip, brand);
   return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
 }
 
@@ -112,7 +114,7 @@ async function defineMasters(
     const position = { x: inches(72), y: inches(48), w: inches(1136), h: inches(60) };
     const style = {
       margin: 0,
-      fontFace: brand.fonts.office,
+      fontFace: brand.fonts.officeHeading,
       fontSize: points(brand.sizes.title),
       color: hex(theme.text),
       align: 'left',

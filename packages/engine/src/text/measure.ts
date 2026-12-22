@@ -1,8 +1,8 @@
 /**
  * Text measurement without a browser.
  *
- * Every measurement takes the worst case between the screen font and the Office font, so that a slide that fits in
- * HTML also fits in the PDF and in PowerPoint.
+ * Every measurement takes the worst case between the screen, PowerPoint and the font PowerPoint falls back to, so that
+ * a slide that fits in HTML also fits in the PDF and in PowerPoint, even where the brand font is not installed.
  */
 
 /** Indentation reserved for a bullet, in pixels. */
@@ -22,7 +22,8 @@ export type FamilyMetrics = Record<number, AdvanceTable>;
 export interface FontMetrics {
   screen: FamilyMetrics;
   heading?: FamilyMetrics;
-  office: FamilyMetrics;
+  /** What a reader without the brand fonts sees in PowerPoint. */
+  fallback: FamilyMetrics;
 }
 
 /** One paragraph of a text box, already styled. */
@@ -60,27 +61,22 @@ export const stripMarkup = (text: string): string => text.replace(/\*\*([^*]+)\*
 
 export const lineHeightOf = (p: Paragraph): number => p.size * (p.lineHeight ?? DEFAULT_LINE_HEIGHT);
 
-type Medium = 'screen' | 'office';
+type Medium = 'screen' | 'office' | 'fallback';
+const MEDIA: readonly Medium[] = ['screen', 'office', 'fallback'];
 
 export class TextMeasurer {
   constructor(private readonly metrics: FontMetrics) {}
 
   /** Widest rendering of a single line, in pixels. */
   width(text: string, size: number, weight = 400, font: FontRole = 'body'): number {
-    return Math.max(
-      this.widthIn('screen', text, size, weight, font),
-      this.widthIn('office', text, size, weight, font),
-    );
+    return Math.max(...MEDIA.map((medium) => this.widthIn(medium, text, size, weight, font)));
   }
 
   /** Number of lines the text takes, in the worst medium. */
   lineCount(text: string, size: number, weight: number, maxWidth: number, font: FontRole = 'body'): number {
     const effective = text.includes('**') ? Math.max(weight, 600) : weight;
     const usable = maxWidth * SAFE_WIDTH;
-    return Math.max(
-      this.wrap('screen', text, size, effective, usable, font),
-      this.wrap('office', text, size, effective, usable, font),
-    );
+    return Math.max(...MEDIA.map((medium) => this.wrap(medium, text, size, effective, usable, font)));
   }
 
   /** Height of a list of paragraphs, gaps included. */
@@ -109,9 +105,11 @@ export class TextMeasurer {
   }
 
   private tableFor(medium: Medium, weight: number, font: FontRole): AdvanceTable {
-    if (medium === 'office') return this.metrics.office[weight >= 600 ? 700 : 400];
+    // PowerPoint only knows regular and bold.
+    const officeWeight = weight >= 600 ? 700 : 400;
+    if (medium === 'fallback') return this.metrics.fallback[officeWeight];
     const family = (font === 'heading' ? this.metrics.heading : undefined) ?? this.metrics.screen;
-    return family[weight] ?? family[400];
+    return family[medium === 'office' ? officeWeight : weight] ?? family[400];
   }
 
   private wrap(

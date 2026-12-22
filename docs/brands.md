@@ -39,7 +39,21 @@ Charts with more than one series and calendars with categories tell them apart b
 
 The accent also fills the whole page of `statement`. When it is too bright for that, set a calmer color in `accentPage`: `"colors": { "accent": "#5522cc", "accentPage": "#1c0c4e" }`. A palette takes it too.
 
-Fonts come from files inside the folder (`fonts.files`) or from Google Fonts (`"web": true`), which needs a network when presenting. PowerPoint uses Arial unless `office` names a font that every reader has installed.
+Fonts come from files inside the folder (`fonts.files`) or from Google Fonts (`"web": true`), which needs a network when presenting. PowerPoint uses the same fonts. To show them on computers that do not have them installed, put them inside the file with `officeFiles`, one TrueType file for regular and one for bold:
+
+```json
+"fonts": {
+  "family": "Inter",
+  "officeFiles": [
+    { "family": "Inter", "file": "fonts/inter-regular.ttf" },
+    { "family": "Inter", "bold": true, "file": "fonts/inter-bold.ttf" }
+  ]
+}
+```
+
+PowerPoint only embeds fixed TrueType fonts that carry the name of the family. `python3 scripts/office-fonts.py <font> --family "Inter" --out <folder>` makes them from a variable font or a web font (it needs `pip install fonttools brotli`). It never changes the embedding permission of a font: when the font forbids it, PowerPoint ignores the file, and creating the brand warns about it.
+
+Some versions of PowerPoint do not show embedded fonts, so the text is measured to fit in Arial too. To use one font in the whole PowerPoint file, name it in `office`: `"office": "Arial"` looks the same on every computer.
 
 Put the icons of the company in `icons/`, one SVG per icon, named after it: `icons/shopping-cart.svg`. They join the built-in ones, and win when the name is the same. An icon is drawn in one color, the one the slide asks for, and stays an editable shape in PowerPoint. Invisible shapes are left out. Files with text, pictures, scripts or see-through shapes are refused, with the reason.
 

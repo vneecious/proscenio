@@ -14,4 +14,4 @@ The engine lays out once, with its own text measurement, and produces a scene of
 
 - Text that does not fit is found before anything is drawn, with an address.
 - A new kind of element costs one renderer per output.
-- PowerPoint uses Arial, because brand fonts are rarely installed. Layout reserves the wider of the two measures.
+- PowerPoint uses the brand fonts, embedded in the file when the brand has them as TrueType. Not every version shows embedded fonts, so layout reserves the widest of the brand fonts and Arial, so the text fits in both cases.

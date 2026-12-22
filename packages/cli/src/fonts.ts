@@ -17,7 +17,8 @@ export async function measureFonts(
   folder: string,
   platform: Platform,
 ): Promise<MeasuredFonts> {
-  const { fonts } = createBrand(data, noAssets);
+  // The files for PowerPoint are read when the brand is created, not here.
+  const { fonts } = createBrand({ ...data, fonts: { ...data.fonts, officeFiles: undefined } }, noAssets);
   const faces = await Promise.all(
     fonts.files.map(async ({ family, weight, file, range }) => {
       const source = (await readFile(join(folder, file))).toString('base64');
