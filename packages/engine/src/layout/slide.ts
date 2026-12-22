@@ -1,5 +1,5 @@
 /** Lays out one slide: puts the composition of its card inside its frame and returns the scene. */
-import type { Brand, BrandOpening } from '../brand/brand.js';
+import type { Brand, BrandOpening, Theme } from '../brand/brand.js';
 import type { Expression, FrameCard, SlideCard } from '../cards/card.js';
 import { evaluate, type Scope } from '../cards/expression.js';
 import { InputError, type Problem } from '../errors.js';
@@ -25,6 +25,14 @@ export type SlideEnvironment = Omit<
 
 const surfaceOf = (background: PageBackground): Surface =>
   background === 'accent' ? 'accentPage' : background === 'plain' ? 'page' : 'cover';
+
+/** The colors of the page: the ones of its opening, and the logo that is legible over its background. */
+function themeOf(background: PageBackground, theme: Theme, brand: Brand): Theme {
+  const surface = surfaceOf(background);
+  if (surface === 'page') return { ...theme, logo: theme.pageLogo };
+  if (surface === 'accentPage') return { ...theme, logo: theme.accentPageLogo };
+  return { ...theme, ...openingOf(background, brand)?.theme };
+}
 
 function openingOf(background: PageBackground, { name, openings }: Brand): BrandOpening | undefined {
   if (BACKGROUNDS.some((known) => known === background)) return undefined;
@@ -62,7 +70,7 @@ function attempt(
   );
   const scope = componentScope(props, base.optionsOf(card.id), base);
   const background = (evaluate(card.background, scope) as PageBackground | undefined) ?? 'plain';
-  const env = { ...base, theme: { ...base.theme, ...openingOf(background, base.brand)?.theme } };
+  const env = { ...base, theme: themeOf(background, base.theme, base.brand) };
   const ctx: LayoutContext = {
     ...env,
     slideId: data.id,

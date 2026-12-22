@@ -218,6 +218,8 @@ export interface BrandPalette extends Pick<Brand, 'themes' | 'art'> {
 export type ThemeMode = 'light' | 'dark';
 type Gradient = [string, string, string];
 
+export type LogoVersion = 'onDark' | 'onLight';
+
 export interface Theme {
   background: Gradient;
   coverBackground: Gradient;
@@ -241,7 +243,10 @@ export interface Theme {
   coverMuted: string;
   /** Colors that tell series and categories apart, in order. The ones a brand leaves out are derived. */
   series: string[];
-  logo: 'onDark' | 'onLight';
+  /** Version of the logo for the cover. A dark cover may open a deck of light pages, so each kind of page has its own. */
+  logo: LogoVersion;
+  pageLogo: LogoVersion;
+  accentPageLogo: LogoVersion;
 }
 
 export interface BrandSizes {
@@ -291,6 +296,9 @@ export interface Brand {
   warnings: string[];
 }
 
+/** The version of the logo that is legible over a background. */
+const logoOver = (background: string): LogoVersion => (textOn(background) === WHITE ? 'onDark' : 'onLight');
+
 /** Backgrounds are three-stop vertical gradients. A single color becomes three equal stops. */
 const asGradient = (value: string | Gradient): Gradient =>
   Array.isArray(value) ? value : [value, value, value];
@@ -328,7 +336,9 @@ function deriveTheme(
     coverText,
     coverMuted: mix(coverText, cover[1], 0.2),
     series: [],
-    logo: coverText === WHITE ? 'onDark' : 'onLight',
+    logo: logoOver(cover[1]),
+    pageLogo: overrides?.logo ?? logoOver(base),
+    accentPageLogo: overrides?.logo ?? logoOver(accentPage),
     ...overrides,
   };
 }

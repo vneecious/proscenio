@@ -15,7 +15,7 @@ Sources, from the best to the worst: a brand manual, the theme of an official Po
 | Backgrounds | Page and cover, when they are not white. One color, or three for a gradient          |
 | Fonts       | Text and headings, with the right to use the files                                   |
 | Logo        | SVG with a `viewBox`, one version for dark backgrounds and one for light             |
-| Guidelines  | Rules of use that a color cannot express, such as "coral marks one thing per slide"  |
+| Guidelines  | Rules of use that a color cannot express, such as "violet marks one thing per slide" |
 
 A name and an accent are enough to start. The same company may have several brands, for example an internal and an external one.
 

@@ -93,6 +93,33 @@ describe('createBrand', () => {
   });
 });
 
+describe('The logo of each page', () => {
+  const logosWith = (colors: object) => {
+    const brand = createBrand({ name: 'Acme', colors: { accent: '#c02020', ...colors } }, assets);
+    const template = { ...baseTemplate(), brand };
+    const slides = [
+      { card: 'cover', title: 'Hello' },
+      { card: 'text-columns', title: 'Page', columns: { items: [{ bullets: ['One'] }] } },
+      { card: 'statement', statement: 'One idea' },
+    ];
+    return check(deckOf(...slides), { template }).scenes.map(({ theme }) => theme.logo);
+  };
+
+  it('suits its own background, even when the cover is dark and the pages are light', () => {
+    expect(logosWith({ coverLight: '#101020' })).toEqual(['onDark', 'onLight', 'onDark']);
+    expect(logosWith({ coverLight: '#ffffff', accentPage: '#ffe9a0' })).toEqual([
+      'onLight',
+      'onLight',
+      'onLight',
+    ]);
+  });
+
+  it('is the one the brand asks for, when it does', () => {
+    const colors = { coverLight: '#101020', lightOverrides: { logo: 'onDark' } };
+    expect(logosWith(colors)).toEqual(['onDark', 'onDark', 'onDark']);
+  });
+});
+
 describe('openings of a brand', () => {
   const brandWith = (openings: Record<string, unknown>) =>
     createBrand({ name: 'Test', colors: { accent: '#0a7d5a' }, openings }, assets);
