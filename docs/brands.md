@@ -51,7 +51,7 @@ Fonts come from files inside the folder (`fonts.files`) or from Google Fonts (`"
 }
 ```
 
-PowerPoint only embeds fixed TrueType fonts that carry the name of the family. `python3 scripts/office-fonts.py <font> --family "Inter" --out <folder>` makes them from a variable font or a web font (it needs `pip install fonttools brotli`). It never changes the embedding permission of a font: when the font forbids it, PowerPoint ignores the file, and creating the brand warns about it.
+PowerPoint only embeds fixed TrueType fonts that carry the name of the family. `python3 scripts/office-fonts.py <font> --family "Inter" --out <folder>` makes them from a variable font, a web font or an `.otf` (it needs `pip install fonttools brotli`). It never changes the embedding permission of a font: when the font forbids it, PowerPoint ignores the file, and creating the brand warns about it.
 
 Some versions of PowerPoint do not show embedded fonts, so the text is measured to fit in Arial too. To use one font in the whole PowerPoint file, name it in `office`: `"office": "Arial"` looks the same on every computer.
 
