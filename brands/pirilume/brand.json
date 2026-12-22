@@ -18,6 +18,12 @@
   "fonts": {
     "family": "Figtree",
     "heading": "Manrope",
+    "officeFiles": [
+      { "family": "Figtree", "file": "fonts/figtree-regular.ttf" },
+      { "family": "Figtree", "bold": true, "file": "fonts/figtree-bold.ttf" },
+      { "family": "Manrope", "file": "fonts/manrope-regular.ttf" },
+      { "family": "Manrope", "bold": true, "file": "fonts/manrope-bold.ttf" }
+    ],
     "files": [
       {
         "family": "Figtree",

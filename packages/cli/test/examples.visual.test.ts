@@ -12,7 +12,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { chromePlatform, deckFiles, loadTemplate, readJson } from '@proscenio/cli';
 import { build } from '@proscenio/engine';
 import pixelmatch from 'pixelmatch';
@@ -41,14 +41,10 @@ beforeAll(async () => {
   writeFileSync(join(RESULTS, 'pdf.pdf'), outputs.pdf!);
   split(join(RESULTS, 'pdf.pdf'), 'pdf');
   writeFileSync(join(RESULTS, 'pptx.pptx'), outputs.pptx!);
-  execFileSync('soffice', [
-    '--headless',
-    '--convert-to',
-    'pdf',
-    '--outdir',
-    RESULTS,
-    join(RESULTS, 'pptx.pptx'),
-  ]);
+  const toPdf = ['--headless', '--convert-to', 'pdf', '--outdir', RESULTS, join(RESULTS, 'pptx.pptx')];
+  execFileSync('soffice', toPdf, {
+    env: { ...process.env, FONTCONFIG_FILE: resolve('packages/cli/test/fonts.conf') },
+  });
   split(join(RESULTS, 'pptx.pdf'), 'pptx');
 }, 300_000);
 

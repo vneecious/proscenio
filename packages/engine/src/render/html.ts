@@ -380,10 +380,10 @@ export function backgroundHtml(background: PageBackground, theme: Theme, brand: 
 
 /** Fonts and colors of the brand, as CSS. */
 export function brandCss(brand: Brand, theme: Theme): string {
-  const { family, heading = family, mono, office } = brand.fonts;
+  const { family, heading = family, mono } = brand.fonts;
   const variables = css({
-    '--font': `"${family}",${office},sans-serif`,
-    '--font-heading': `"${heading}",${office},sans-serif`,
+    '--font': `"${family}",Arial,sans-serif`,
+    '--font-heading': `"${heading}",Arial,sans-serif`,
     '--font-mono': `"${mono}",Consolas,monospace`,
     '--accent': theme.accent,
     '--on-accent': theme.onAccent,

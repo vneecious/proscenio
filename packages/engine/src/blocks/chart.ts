@@ -1,11 +1,20 @@
 import { mix, seriesColors } from '../brand/colors.js';
 import { UNBOUNDED, type LayoutContext } from '../layout/context.js';
 import type { ChartData, ChartSeries, ChartStack, ChartType } from '../layout/scene.js';
-import { decimalsFor, type NumberFormat, type NumberStyle } from '../text/locale.js';
+import { decimalsFor, formatValue, type NumberFormat, type NumberStyle } from '../text/locale.js';
 import type { CalculationBlock } from './block.js';
 
 const MAX_SLICES = 8;
 const MIN_AREA_LABELS = 3;
+/** Text sizes of the drawing, in chart-svg.ts. */
+const CATEGORY_SIZE = 16;
+const VALUE_SIZE = 14;
+/** Share of the room of a label that its bars take, in chart-svg.ts. The rest separates it from its neighbors. */
+const BARS_SHARE = 0.64;
+/** Values over neighboring bars are rarely at the same height, so they may be a bit wider than the bar. */
+const VALUE_OVERHANG = 1.15;
+const MIN_BAR = 13;
+const CHART_HEIGHT = 200;
 const isRound = (type: ChartType) => type === 'pie' || type === 'donut';
 
 interface Detail {
@@ -94,10 +103,46 @@ function* chartProblems(type: ChartType, props: ChartProps): Generator<[path: st
     yield ['labels', `pie and donut take up to ${MAX_SLICES} slices. Group the smallest ones or use bars`];
 }
 
+/** What is too crowded to read when the chart is this wide, if anything. */
+function* crowding(
+  { type, stack, labels, series, format }: Pick<ChartData, 'type' | 'stack' | 'labels' | 'series' | 'format'>,
+  width: number,
+  { text }: LayoutContext,
+): Generator<[path: string, message: string]> {
+  if (isRound(type) || type === 'bar') return;
+  const slot = width / labels.length;
+  const widestLabel = Math.max(...labels.map((label) => text.width(label, CATEGORY_SIZE)));
+  if (labels.length > 1 && widestLabel > slot)
+    yield [
+      'labels',
+      `the names under the chart run into each other. Shorten them, show fewer than ${labels.length}, or use bar, which has room for long names`,
+    ];
+  if (type !== 'column' || stack !== 'none' || series.length === 1) return;
+  const values = series.flatMap((s) => s.values.map((value) => formatValue(value, format)));
+  const widestValue = Math.max(...values.map((value) => text.width(value, VALUE_SIZE, 600)));
+  const bar = (slot * BARS_SHARE) / series.length;
+  if (widestValue > bar * VALUE_OVERHANG)
+    yield [
+      'series',
+      `${series.length} series in ${labels.length} labels make ${series.length * labels.length} columns, too thin for their values. Use line or stacked columns, show fewer labels or series, or split it into two charts`,
+    ];
+}
+
+/** Bars grow down the page, so what they need to stay legible is height. */
+const heightFor = ({
+  type,
+  stack,
+  labels,
+  series,
+}: Pick<ChartData, 'type' | 'stack' | 'labels' | 'series'>) =>
+  type === 'bar'
+    ? Math.max(CHART_HEIGHT, (labels.length * (stack === 'none' ? series.length : 1) * MIN_BAR) / BARS_SHARE)
+    : CHART_HEIGHT;
+
 export const chart: CalculationBlock = {
   about: 'Bar, column, line, area, pie or donut chart, with optional detail for each label',
   reads: ['title', 'type', 'stack', 'format', 'currency', 'labels', 'series', 'highlight', 'details'],
-  measure({ props, pathOf, style }, ctx) {
+  measure({ props, pathOf, style }, ctx, available) {
     const data = props as unknown as ChartProps;
     const type = data.type ?? 'bar';
     const { theme, pen, problems, motion } = ctx;
@@ -121,6 +166,13 @@ export const chart: CalculationBlock = {
       const detailType = detail.type ?? (isRound(type) ? 'bar' : type);
       for (const [path, message] of chartProblems(detailType, own))
         report(`details.${i}.${path.startsWith('series') ? 'values' : path}`, message);
+      const format = formatFor(detail.values);
+      for (const [path, message] of crowding(
+        { ...own, type: detailType, stack: 'none', format },
+        available,
+        ctx,
+      ))
+        report(`details.${i}.${path}`, message);
       if (label < 0) return [];
       return [
         {
@@ -131,7 +183,7 @@ export const chart: CalculationBlock = {
             stack: 'none',
             title: detail.label,
             colors: colorsOf(detailType, own.labels, own.series, undefined, ctx),
-            format: formatFor(detail.values),
+            format,
           },
         },
       ];
@@ -139,9 +191,11 @@ export const chart: CalculationBlock = {
     const stack = stackOf(type, data);
     const series = stack === 'percent' ? toShares(data.series) : data.series;
     const format = formatFor(series.flatMap((s) => s.values));
+    const level = { type, stack, labels: data.labels, series, format };
+    for (const [path, message] of crowding(level, available, ctx)) report(path, message);
     const target = pen.address(pathOf('labels').replace(/\.?labels$/, ''));
     return {
-      height: 200,
+      height: heightFor(level),
       maxHeight: UNBOUNDED,
       draw: (x, y, w, h) =>
         void pen.add({

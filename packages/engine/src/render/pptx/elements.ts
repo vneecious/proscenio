@@ -1,5 +1,5 @@
 /** Draws each element of a scene as a native PowerPoint object, so that people can keep editing it. */
-import type { BrandData } from '../../brand/brand.js';
+import type { Brand } from '../../brand/brand.js';
 import type {
   ChartElement,
   ImageElement,
@@ -25,7 +25,7 @@ import type {
 } from './pptxgen.js';
 import { hex, inches, points } from './units.js';
 
-export type OfficeFonts = Required<Pick<NonNullable<BrandData['fonts']>, 'office' | 'officeMono'>>;
+export type OfficeFonts = Pick<Brand['fonts'], 'office' | 'officeHeading' | 'officeMono'>;
 
 /** Name of the title placeholder in every master. */
 export const TITLE_PLACEHOLDER = 'title';
@@ -42,7 +42,7 @@ function textRuns(paragraphs: readonly Paragraph[], fonts: OfficeFonts): TextRun
     return pieces.map(({ text, bold, breaks }, n): TextRun => ({
       text,
       options: {
-        fontFace: p.mono ? fonts.officeMono : fonts.office,
+        fontFace: p.mono ? fonts.officeMono : p.font === 'heading' ? fonts.officeHeading : fonts.office,
         fontSize: points(p.size),
         bold: bold || (p.weight ?? 400) >= 600,
         color: hex(p.color),

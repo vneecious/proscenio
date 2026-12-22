@@ -91,4 +91,35 @@ describe('check', () => {
       messagesOf({ card: 'data-chart', title: 'Chart', chart: { labels: ['A', 'B', 'C'], ...chart } }),
     ).toMatch(message);
   });
+  const crowded = (labels: number, series: number, changes: Record<string, unknown> = {}) =>
+    messagesOf({
+      card: 'data-chart',
+      title: 'Chart',
+      chart: {
+        type: 'column',
+        labels: Array.from({ length: labels }, (_, i) => `M${i + 1}`),
+        series: Array.from({ length: series }, (_, s) => ({
+          name: `Series ${s}`,
+          values: Array.from({ length: labels }, (_, i) => 100 + i),
+        })),
+        ...changes,
+      },
+    });
+
+  it('refuses columns too thin for their values, and says what to do', () => {
+    expect(crowded(12, 5)).toMatch(/make 60 columns.*Use line or stacked columns/);
+  });
+
+  it.each([
+    ['few columns', crowded(4, 3)],
+    ['a line', crowded(12, 5, { type: 'line' })],
+    ['stacked columns', crowded(12, 5, { stack: 'stacked' })],
+  ])('accepts %s', (_, messages) => {
+    expect(messages).toBe('');
+  });
+
+  it('refuses names that run into each other under the chart', () => {
+    const labels = Array.from({ length: 12 }, (_, i) => `Distribution center ${i}`);
+    expect(crowded(12, 1, { labels })).toMatch(/run into each other/);
+  });
 });

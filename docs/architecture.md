@@ -50,7 +50,7 @@ An app or an MCP server is one more package on the same level as the CLI.
 
 |                    | HTML                          | PDF              | PowerPoint                                       |
 | ------------------ | ----------------------------- | ---------------- | ------------------------------------------------ |
-| Text               | Brand font                    | Brand font       | Editable, in Arial, which exists on any computer |
+| Text               | Brand font                    | Brand font       | Editable, in the brand font, which can go inside |
 | Tables, charts     | Drawn, animated               | Drawn, still     | Native, with their data                          |
 | Arrows             | Draw themselves               | Still            | Connectors that follow the boxes                 |
 | Steps, details     | One click at a time           | Everything shown | Everything shown, only the main level            |
