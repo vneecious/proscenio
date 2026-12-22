@@ -1,0 +1,82 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "slide",
+  "id": "statement",
+  "version": "1.0.0",
+  "name": "Statement",
+  "purpose": "A single idea that must be remembered.",
+  "props": {
+    "statement": {
+      "type": "text",
+      "max": 150,
+      "required": true
+    },
+    "support": {
+      "type": "text",
+      "max": 160
+    },
+    "source": {
+      "type": "text",
+      "max": 160,
+      "about": "Where the data comes from, only when there is a real source. Otherwise leave it out: never invent one or use it for other notes"
+    }
+  },
+  "background": "accent",
+  "body": {
+    "type": "layers",
+    "children": [
+      {
+        "type": "stack",
+        "valign": "middle",
+        "pad": [60, 168, 90, 72],
+        "children": [
+          {
+            "type": "text",
+            "role": "title",
+            "paragraphs": [
+              {
+                "text": "$statement",
+                "size": 60,
+                "weight": 600,
+                "font": "heading",
+                "lineHeight": 1.1
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "before": 28,
+            "pad": [0, 280, 0, 0],
+            "paragraphs": [
+              {
+                "text": "$support",
+                "size": 24
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "if": "$source",
+        "valign": "bottom",
+        "target": "$source",
+        "pad": [0, 72, 34, 72],
+        "paragraphs": [
+          {
+            "text": {
+              "join": ["$label.source", "$source"],
+              "with": ": "
+            },
+            "size": 13
+          }
+        ]
+      }
+    ]
+  },
+  "example": {
+    "statement": "Party light on an ordinary Tuesday",
+    "support": "The idea that guides the whole line"
+  }
+}

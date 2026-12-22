@@ -1,0 +1,85 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "funnel",
+  "version": "1.0.0",
+  "name": "Funnel",
+  "purpose": "How many go from each stage to the next.",
+  "avoid": "using it when a stage can be larger than the one before: use chart.",
+  "props": {
+    "stages": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "label": {
+            "type": "text",
+            "max": 40,
+            "required": true
+          },
+          "value": {
+            "type": "number",
+            "min": 0,
+            "about": "In every stage, or in none"
+          },
+          "text": {
+            "type": "text",
+            "max": 70
+          }
+        }
+      },
+      "min": 3,
+      "max": 7,
+      "about": "From the widest to the narrowest. The rates are computed",
+      "required": true
+    },
+    "format": {
+      "type": "choice",
+      "of": ["number", "percent", "currency"],
+      "about": "How numbers are written. The default is number"
+    },
+    "currency": {
+      "type": "text",
+      "max": 3,
+      "about": "Currency code, such as USD. Only for the currency format"
+    }
+  },
+  "options": {
+    "width": {
+      "type": "choice",
+      "of": ["equal", "proportional"],
+      "default": "equal",
+      "about": "Stages narrow evenly, or have the width of their value"
+    }
+  },
+  "outputs": {
+    "html": "Stages that enter in order.",
+    "pdf": "All stages.",
+    "pptx": "Editable shapes and text."
+  },
+  "body": {
+    "type": "draw",
+    "block": "funnel"
+  },
+  "example": {
+    "stages": [
+      {
+        "label": "Visited the site",
+        "value": 12000
+      },
+      {
+        "label": "Opened a lamp",
+        "value": 4800
+      },
+      {
+        "label": "Put it in the cart",
+        "value": 960
+      },
+      {
+        "label": "Bought it",
+        "value": 720
+      }
+    ]
+  }
+}

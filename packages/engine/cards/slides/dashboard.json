@@ -1,0 +1,142 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "slide",
+  "id": "dashboard",
+  "version": "1.0.0",
+  "name": "Dashboard",
+  "purpose": "A few numbers and one or two charts that explain them.",
+  "rules": ["Two to four numbers. More than that belongs in a table.", "Say in the note what to conclude."],
+  "props": {
+    "title": {
+      "type": "text",
+      "max": 90,
+      "required": true
+    },
+    "lead": {
+      "type": "text",
+      "max": 160
+    },
+    "metrics": {
+      "type": "component",
+      "of": "metrics",
+      "required": true
+    },
+    "charts": {
+      "type": "list",
+      "of": {
+        "type": "component",
+        "of": "chart"
+      },
+      "min": 1,
+      "max": 2,
+      "about": "Give each one a title",
+      "required": true
+    },
+    "note": {
+      "type": "text",
+      "max": 240,
+      "about": "Closing sentence. Start with **Term:** when it helps"
+    },
+    "source": {
+      "type": "text",
+      "max": 160,
+      "about": "Where the data comes from, only when there is a real source. Otherwise leave it out: never invent one or use it for other notes"
+    }
+  },
+  "frame": "content",
+  "body": {
+    "type": "stack",
+    "gap": 26,
+    "children": [
+      {
+        "type": "use",
+        "card": "metrics",
+        "with": "$metrics",
+        "style": {
+          "size": "compact"
+        }
+      },
+      {
+        "type": "row",
+        "gap": 48,
+        "children": {
+          "each": "$charts",
+          "node": {
+            "type": "stack",
+            "children": [
+              {
+                "type": "text",
+                "pad": [0, 0, 10, 0],
+                "paragraphs": [
+                  {
+                    "text": "$item.title",
+                    "size": "small+1",
+                    "weight": 600,
+                    "lineHeight": 1.25
+                  }
+                ]
+              },
+              {
+                "type": "use",
+                "card": "chart",
+                "with": "$item"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "type": "use",
+        "card": "note",
+        "if": "$note",
+        "with": {
+          "text": "$note"
+        }
+      }
+    ]
+  },
+  "example": {
+    "title": "The first month",
+    "metrics": {
+      "items": [
+        {
+          "value": "720",
+          "label": "lamps sold"
+        },
+        {
+          "value": "12",
+          "label": "partner stores"
+        },
+        {
+          "value": "4.8",
+          "label": "average rating"
+        }
+      ]
+    },
+    "charts": [
+      {
+        "type": "column",
+        "title": "Units per week",
+        "labels": ["W1", "W2", "W3", "W4"],
+        "series": [
+          {
+            "name": "Units",
+            "values": [120, 150, 190, 260]
+          }
+        ]
+      },
+      {
+        "type": "bar",
+        "title": "Units per channel",
+        "labels": ["Site", "Fairs", "Stores"],
+        "series": [
+          {
+            "name": "Units",
+            "values": [400, 210, 110]
+          }
+        ]
+      }
+    ]
+  }
+}

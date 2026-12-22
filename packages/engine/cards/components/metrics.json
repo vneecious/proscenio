@@ -1,0 +1,171 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "metrics",
+  "version": "1.1.0",
+  "name": "Metrics",
+  "purpose": "A few numbers that tell the story.",
+  "props": {
+    "items": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "value": {
+            "type": "text",
+            "max": 12,
+            "required": true
+          },
+          "label": {
+            "type": "text",
+            "max": 60,
+            "required": true
+          },
+          "text": {
+            "type": "text",
+            "max": 120
+          },
+          "highlight": {
+            "type": "boolean",
+            "about": "At most one"
+          }
+        }
+      },
+      "min": 1,
+      "max": 6,
+      "required": true
+    }
+  },
+  "options": {
+    "rule": {
+      "type": "boolean",
+      "default": true,
+      "about": "Line above each number"
+    },
+    "size": {
+      "type": "choice",
+      "of": ["large", "compact"],
+      "default": "large",
+      "about": "Compact leaves room for something else on the slide"
+    }
+  },
+  "outputs": {
+    "html": "Numbers count up from zero.",
+    "pdf": "Final numbers.",
+    "pptx": "Editable text."
+  },
+  "body": {
+    "type": "grid",
+    "minWidth": 200,
+    "maxColumns": 4,
+    "gap": 40,
+    "children": {
+      "each": "$items",
+      "node": {
+        "type": "stack",
+        "children": [
+          {
+            "type": "line",
+            "if": "$style.rule",
+            "color": {
+              "when": "$item.highlight",
+              "then": "accent",
+              "else": "border"
+            },
+            "weight": {
+              "when": "$item.highlight",
+              "then": 4,
+              "else": 2
+            }
+          },
+          {
+            "type": "text",
+            "before": {
+              "when": {
+                "eq": ["$style.size", "compact"]
+              },
+              "then": 10,
+              "else": 18
+            },
+            "countUp": true,
+            "target": "$item.value",
+            "paragraphs": [
+              {
+                "text": "$item.value",
+                "size": {
+                  "fit": {
+                    "when": {
+                      "eq": ["$style.size", "compact"]
+                    },
+                    "then": 46,
+                    "else": 100
+                  },
+                  "of": "$items",
+                  "key": "value"
+                },
+                "weight": 600,
+                "font": "heading",
+                "lineHeight": 1.1,
+                "color": {
+                  "when": "$item.highlight",
+                  "then": "accentText",
+                  "else": "text"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "before": {
+              "when": {
+                "eq": ["$style.size", "compact"]
+              },
+              "then": 4,
+              "else": 12
+            },
+            "target": "$item",
+            "paragraphs": [
+              {
+                "text": "$item.label",
+                "size": {
+                  "when": {
+                    "eq": ["$style.size", "compact"]
+                  },
+                  "then": 17,
+                  "else": 22
+                },
+                "weight": 600,
+                "lineHeight": 1.25,
+                "gap": 8
+              },
+              {
+                "text": "$item.text",
+                "color": "muted",
+                "lineHeight": 1.4
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "example": {
+    "items": [
+      {
+        "value": "3",
+        "label": "models at launch"
+      },
+      {
+        "value": "$29",
+        "label": "entry price",
+        "text": "Tool-free assembly",
+        "highlight": true
+      },
+      {
+        "value": "40 days",
+        "label": "of simulated rain"
+      }
+    ]
+  }
+}

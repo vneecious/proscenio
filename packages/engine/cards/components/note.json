@@ -1,0 +1,78 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "note",
+  "version": "1.0.0",
+  "name": "Note",
+  "purpose": "One closing sentence under the main content.",
+  "props": {
+    "text": {
+      "type": "text",
+      "max": 240,
+      "about": "Start with **Term:** when it helps",
+      "required": true
+    }
+  },
+  "options": {
+    "rule": {
+      "type": "boolean",
+      "default": true,
+      "about": "Thin line above the note"
+    },
+    "boxed": {
+      "type": "boolean",
+      "default": false,
+      "about": "Puts the note inside a box"
+    }
+  },
+  "outputs": {
+    "html": "Text.",
+    "pdf": "Text.",
+    "pptx": "Editable text."
+  },
+  "body": {
+    "type": "stack",
+    "children": [
+      {
+        "type": "text",
+        "if": "$style.boxed",
+        "box": {
+          "pad": [14, 20, 14, 20],
+          "radius": 10
+        },
+        "paragraphs": [
+          {
+            "text": "$text"
+          }
+        ]
+      },
+      {
+        "type": "line",
+        "if": {
+          "all": [
+            "$style.rule",
+            {
+              "not": "$style.boxed"
+            }
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "if": {
+          "not": "$style.boxed"
+        },
+        "before": 14,
+        "paragraphs": [
+          {
+            "text": "$text"
+          }
+        ]
+      }
+    ]
+  },
+  "example": {
+    "text": "**In short:** the client approves once, at the end of the concept."
+  }
+}

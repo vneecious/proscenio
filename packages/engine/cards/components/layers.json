@@ -1,0 +1,126 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "layers",
+  "version": "1.0.0",
+  "name": "Layers",
+  "purpose": "Parts stacked from the base to the top.",
+  "rules": ["The first item of the list goes on top."],
+  "props": {
+    "items": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "title": {
+            "type": "text",
+            "max": 60,
+            "required": true
+          },
+          "text": {
+            "type": "text",
+            "max": 120
+          },
+          "highlight": {
+            "type": "boolean"
+          }
+        }
+      },
+      "min": 2,
+      "max": 9,
+      "required": true
+    }
+  },
+  "options": {
+    "shape": {
+      "type": "choice",
+      "of": ["filled", "outline", "bar", "open"],
+      "default": "filled",
+      "about": "How boxes look"
+    },
+    "corners": {
+      "type": "choice",
+      "of": ["brand", "square", "soft", "round"],
+      "default": "brand",
+      "about": "Corners of the boxes. \"brand\" uses the size the brand defines"
+    }
+  },
+  "outputs": {
+    "html": "Built from the base up.",
+    "pdf": "All layers.",
+    "pptx": "Editable shapes and text."
+  },
+  "body": {
+    "type": "stack",
+    "gap": 8,
+    "fromBottom": true,
+    "children": {
+      "each": "$items",
+      "node": {
+        "type": "box",
+        "target": "$item",
+        "grow": 22,
+        "box": {
+          "shape": "$style.shape",
+          "corners": "$style.corners",
+          "highlight": "$item.highlight",
+          "pad": [10, 24, 10, 24],
+          "minHeight": 46,
+          "radius": 10
+        },
+        "child": {
+          "type": "row",
+          "gap": 24,
+          "children": [
+            {
+              "type": "text",
+              "valign": "middle",
+              "width": {
+                "fr": 0.55
+              },
+              "target": "$item",
+              "paragraphs": [
+                {
+                  "text": "$item.title",
+                  "size": "body+1",
+                  "weight": 600,
+                  "lineHeight": 1.2
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "valign": "middle",
+              "if": "$item.text",
+              "paragraphs": [
+                {
+                  "text": "$item.text",
+                  "color": "muted",
+                  "lineHeight": 1.3
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "example": {
+    "items": [
+      {
+        "title": "Store",
+        "text": "Where people buy"
+      },
+      {
+        "title": "Catalog",
+        "text": "Models and prices",
+        "highlight": true
+      },
+      {
+        "title": "Stock",
+        "text": "What is ready to ship"
+      }
+    ]
+  }
+}

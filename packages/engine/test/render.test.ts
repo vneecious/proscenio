@@ -1,0 +1,141 @@
+import {
+  baseTemplate,
+  build,
+  builtInRegistry,
+  createTemplate,
+  parseTemplate,
+  type OutputFormat,
+} from '@proscenio/engine';
+import { describe, expect, it } from 'vitest';
+import { decode, deckOf, fakePlatform, files, openPptx } from './helpers.js';
+
+const process = {
+  card: 'process',
+  title: 'From brief to delivery',
+  flow: { steps: [{ title: 'Brief' }, { title: 'Concept' }, { title: 'Delivery' }] },
+};
+const chart = (changes: Record<string, unknown>) => ({
+  card: 'data-chart',
+  title: 'Sales',
+  chart: {
+    labels: ['Site', 'Fairs', 'Stores'],
+    series: [{ name: 'Sales', values: [55, 30, 15] }],
+    ...changes,
+  },
+});
+const htmlOf = async (format: 'html' | 'presenter' | 'review', ...slides: Record<string, unknown>[]) =>
+  decode((await build(deckOf(...slides), fakePlatform, { files, formats: [format] })).outputs[format]);
+
+describe('HTML', () => {
+  it('escapes everything that comes from the deck', async () => {
+    const html = await htmlOf('html', { ...process, title: '<img src=x onerror=alert(1)>' });
+    expect(html).not.toContain('<img src=x');
+    expect(html).toContain('&lt;img src=x');
+  });
+
+  it('keeps speaker notes out of the version for the audience', async () => {
+    const slide = { ...process, notes: 'Do not show this\n<b>or this' };
+    expect(await htmlOf('html', slide)).not.toContain('Do not show this');
+    for (const format of ['presenter', 'review'] as const)
+      expect(await htmlOf(format, slide)).toContain('Do not show this<br>&lt;b&gt;or this');
+  });
+
+  it('asks for changes only in the review version', async () => {
+    expect(await htmlOf('presenter', process)).not.toContain('#review');
+    expect(await htmlOf('review', process)).toContain('#review');
+  });
+
+  it('has a presenter version only when there are notes, unless asked for', async () => {
+    const formatsOf = async (slide: Record<string, unknown>, formats?: OutputFormat[]) =>
+      Object.keys((await build(deckOf(slide), fakePlatform, { files, formats })).outputs);
+    expect(await formatsOf(process)).not.toContain('presenter');
+    expect(await formatsOf({ ...process, notes: 'Pause here' })).toContain('presenter');
+    expect(await formatsOf(process, ['presenter'])).toEqual(['presenter']);
+  });
+
+  it('opens the details of a chart in place', async () => {
+    const details = [{ label: 'Site', labels: ['Search', 'Social'], values: [35, 20] }];
+    const html = await htmlOf('html', chart({ type: 'pie', details }));
+    expect(html).toContain('data-level="0"');
+    expect(html).toContain('Search');
+  });
+
+  it('does not depend on the network', async () => {
+    expect(await htmlOf('html', process)).not.toMatch(/(src|href)="https?:/);
+  });
+});
+
+describe('PowerPoint', () => {
+  it('keeps the paragraphs of speaker notes', async () => {
+    const read = await openPptx(deckOf({ ...process, notes: 'First & only\n\nLast' }));
+    const xml = await read('ppt/notesSlides/notesSlide1.xml');
+    const paragraphs = [...xml.matchAll(/<a:p>.*?<\/a:p>/gs)].map(([p]) => /<a:t>([^<]*)/.exec(p)?.[1]);
+    expect(paragraphs.slice(0, 3)).toEqual(['First &amp; only', '', 'Last']);
+  });
+
+  it('keeps the title as a real title and the text editable', async () => {
+    const xml = await (await openPptx(deckOf(process)))('ppt/slides/slide1.xml');
+    expect(xml).toMatch(/type="title"/);
+    for (const text of ['From brief to delivery', 'Brief', 'Concept', 'Delivery'])
+      expect(xml).toContain(`<a:t>${text}</a:t>`);
+  });
+
+  it('glues connectors to shapes that exist, and never repeats an id', async () => {
+    const xml = await (await openPptx(deckOf(process)))('ppt/slides/slide1.xml');
+    const ids = [...xml.matchAll(/<p:cNvPr id="(\d+)"/g)].map((m) => m[1]);
+    const glued = [...xml.matchAll(/<a:(?:st|end)Cxn id="(\d+)"/g)].map((m) => m[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(glued).toHaveLength(4);
+    for (const id of glued) expect(ids).toContain(id);
+  });
+
+  it.each([
+    ['pie', '<c:pieChart>'],
+    ['donut', '<c:doughnutChart>'],
+    ['column', '<c:barChart>'],
+    ['line', '<c:lineChart>'],
+    ['area', '<c:areaChart>'],
+  ])('writes a native %s chart', async (type, element) => {
+    const read = await openPptx(deckOf(chart({ type })));
+    expect(await read(/^ppt\/charts\/chart\d+\.xml$/)).toContain(element);
+  });
+
+  it('declares only the parts it has', async () => {
+    const read = await openPptx(deckOf(process, chart({})));
+    const parts = [...(await read('[Content_Types].xml')).matchAll(/PartName="\/([^"]+)"/g)].map((m) => m[1]);
+    for (const part of parts) await expect(read(part)).resolves.toBeDefined();
+  });
+});
+
+describe('pictures in PowerPoint', () => {
+  const photo = (settings: Record<string, unknown>) => ({
+    ...builtInRegistry().findComponent('image')!,
+    id: 'snapshot',
+    // Narrow, because a circle as wide as the slide would not fit in its height.
+    body: { type: 'draw', block: 'image', settings, pad: [0, 900, 0, 0] },
+  });
+  const shapeOf = async (settings: Record<string, unknown>) => {
+    const data = parseTemplate({ id: 'photos', name: 'Photos', cards: [photo(settings)] });
+    const block = { card: 'snapshot', file: 'a.png', alt: 'A lamp' };
+    const deck = deckOf({ card: 'composition', title: 'Photo', areas: [{ blocks: [block] }] });
+    const read = await openPptx(deck, createTemplate(data, baseTemplate()));
+    const xml = await read('ppt/slides/slide1.xml');
+    return /<p:pic>.*?prst="(\w+)"/s.exec(xml)?.[1];
+  };
+
+  it.each([
+    [{ cover: true }, 'rect'],
+    [{ cover: true, radius: 20 }, 'roundRect'],
+    [{ circle: true }, 'ellipse'],
+  ])('draws %j as %s', async (settings, shape) => {
+    expect(await shapeOf(settings)).toBe(shape);
+  });
+});
+
+describe('build', () => {
+  it('builds nothing while there are errors', async () => {
+    const { errors, outputs } = await build(deckOf({ card: 'nothing' }), fakePlatform);
+    expect(errors).toHaveLength(1);
+    expect(outputs).toEqual({});
+  });
+});

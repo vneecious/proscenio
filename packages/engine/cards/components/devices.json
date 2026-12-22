@@ -1,0 +1,87 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "devices",
+  "version": "1.0.0",
+  "name": "Devices",
+  "purpose": "Screens inside a phone, a tablet or a laptop.",
+  "rules": ["Use screenshots with the proportions of the device, or say with focus what must stay visible."],
+  "props": {
+    "screens": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "device": {
+            "type": "choice",
+            "of": ["phone", "tablet", "laptop"],
+            "required": true
+          },
+          "file": {
+            "type": "image",
+            "required": true
+          },
+          "alt": {
+            "type": "text",
+            "max": 200,
+            "about": "Describes the picture to people who cannot see it",
+            "required": true
+          },
+          "focus": {
+            "type": "object",
+            "fields": {
+              "x": {
+                "type": "number",
+                "min": 0,
+                "max": 1,
+                "required": true
+              },
+              "y": {
+                "type": "number",
+                "min": 0,
+                "max": 1,
+                "required": true
+              }
+            },
+            "about": "Point that must stay visible when cropping. 0,0 is the top left corner"
+          }
+        }
+      },
+      "min": 1,
+      "max": 2,
+      "required": true
+    }
+  },
+  "options": {
+    "frame": {
+      "type": "choice",
+      "of": ["dark", "light"],
+      "default": "dark",
+      "about": "Color of the device"
+    }
+  },
+  "outputs": {
+    "html": "Drawn frames with the pictures inside.",
+    "pdf": "The same.",
+    "pptx": "Frames as editable shapes, and pictures with native crop."
+  },
+  "body": {
+    "type": "draw",
+    "block": "devices"
+  },
+  "example": {
+    "screens": [
+      {
+        "device": "laptop",
+        "file": "example.png",
+        "alt": "Home page of the store"
+      },
+      {
+        "device": "phone",
+        "file": "example.png",
+        "alt": "The same page on a phone"
+      }
+    ]
+  }
+}

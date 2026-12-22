@@ -1,0 +1,542 @@
+/**
+ * A brand is only data: colors, fonts, logo, sizes and usage guidelines. Whoever creates one says what they know and
+ * the engine derives the rest. The minimum is a name and one color.
+ */
+import { parseIcons, type Icons } from '../cards/icons.js';
+import { z } from 'zod';
+import { InputError, schemaError } from '../errors.js';
+import { BACKGROUNDS } from '../layout/scene.js';
+import { ARIAL } from '../text/arial-metrics.js';
+import type { FamilyMetrics, FontMetrics } from '../text/measure.js';
+import { contrast, legibleOn, mix, textOn } from './colors.js';
+
+const INK = '#0b1016';
+const WHITE = '#ffffff';
+const MINIMUM_CONTRAST = 4.5;
+
+// These values end up inside CSS and SVG, so only well-formed ones are accepted.
+const color = z.string().regex(/^#[0-9a-f]{6}$/i, 'use the #rrggbb format');
+const background = z.union([color, z.tuple([color, color, color])]);
+const fontName = z
+  .string()
+  .regex(/^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,60}$/u, 'use only letters, numbers and spaces');
+const themeColor = z.union([
+  color,
+  z.enum(['accent', 'text', 'box', 'border', 'neutral', 'onAccent', 'coverText']),
+]);
+
+const themeOverrides = z.strictObject({
+  text: color.optional(),
+  muted: color.optional(),
+  box: color.optional(),
+  border: color.optional(),
+  onAccent: color.optional(),
+  accentText: color.optional(),
+  neutral: color.optional(),
+  tableHeader: color.optional(),
+  onTableHeader: color.optional(),
+  group: color.optional(),
+  code: color.optional(),
+  onCode: color.optional(),
+  coverText: color.optional(),
+  coverMuted: color.optional(),
+  series: z
+    .array(color)
+    .min(2)
+    .max(5)
+    .optional()
+    .describe('Colors that tell series and categories apart, in order'),
+  logo: z.enum(['onDark', 'onLight']).optional(),
+});
+
+const paint = {
+  color: themeColor.optional(),
+  stroke: themeColor.optional(),
+  strokeWidth: z.number().optional(),
+  opacity: z.number().min(0).max(1).optional(),
+};
+const shape = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('circle'), x: z.number(), y: z.number(), r: z.number(), ...paint }),
+  z.strictObject({
+    kind: z.literal('rect'),
+    x: z.number(),
+    y: z.number(),
+    w: z.number(),
+    h: z.number(),
+    radius: z.number().optional(),
+    ...paint,
+  }),
+  z.strictObject({
+    kind: z.literal('polygon'),
+    points: z
+      .array(z.tuple([z.number(), z.number()]))
+      .min(3)
+      .max(24),
+    ...paint,
+  }),
+]);
+const art = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('shapes'), shapes: z.array(shape).min(1).max(80) }),
+  z.strictObject({
+    type: z.literal('image'),
+    file: z.string(),
+    x: z.number(),
+    y: z.number(),
+    w: z.number(),
+    h: z.number(),
+  }),
+]);
+
+const NAME = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
+
+/** An opening page with its own colors, for brands with more than one cover or divider. */
+const opening = z.strictObject({
+  background: background.describe('One color, or three for a vertical gradient'),
+  text: color.optional().describe('The most legible one when omitted'),
+  muted: color.optional(),
+  logo: z.enum(['onDark', 'onLight']).optional(),
+  art: art.optional(),
+  palette: z.string().optional().describe('Palette of the whole deck when this page opens it'),
+});
+
+const colors = z.strictObject({
+  accent: color.describe('The main color. It marks one thing per slide'),
+  accentPage: color
+    .optional()
+    .describe('Fills the pages with a single idea, when the accent is too bright to cover a whole page'),
+  light: background.optional().describe('Page background of the light theme'),
+  dark: background.optional().describe('Page background of the dark theme'),
+  coverLight: background.optional(),
+  coverDark: background.optional(),
+  lightOverrides: themeOverrides.optional().describe('Replaces derived colors, only when really needed'),
+  darkOverrides: themeOverrides.optional(),
+});
+const pageArt = z.strictObject({
+  cover: art.optional(),
+  section: art.optional(),
+  closing: art.optional(),
+});
+
+/** Names the colors of the brand itself, for a deck that does not want the palette of its cover. */
+export const DEFAULT_PALETTE = 'default';
+const palette = z.strictObject({
+  purpose: z.string().optional().describe('When to use it, written for the AI that creates decks'),
+  colors: colors.partial().describe('Only what changes. The rest stays as in the brand'),
+  art: pageArt.optional(),
+});
+
+/** What a person, or an AI on their behalf, writes to describe a brand. */
+export const brandSchema = z.strictObject({
+  id: z.string().optional(),
+  name: z.string().min(1),
+  language: z.string().optional().describe('BCP 47 tag, such as "en" or "pt-BR"'),
+  mode: z.enum(['light', 'dark']).optional().describe('Theme used when a deck does not choose one'),
+  colors,
+  palettes: z
+    .record(z.string().regex(NAME, 'use names such as "summer"'), palette)
+    .refine(
+      (palettes) => !(DEFAULT_PALETTE in palettes),
+      `"${DEFAULT_PALETTE}" means the colors of the brand`,
+    )
+    .optional()
+    .describe('Other official colors of the brand, each for a whole deck'),
+  fonts: z
+    .strictObject({
+      family: fontName.optional(),
+      heading: fontName.optional(),
+      mono: fontName.optional(),
+      office: fontName
+        .optional()
+        .describe('Font used in PowerPoint. It must exist on the computers of whoever opens it'),
+      officeMono: fontName.optional(),
+      web: z.boolean().optional().describe('Loads the families from Google Fonts instead of files'),
+      files: z
+        .array(
+          z.strictObject({
+            family: fontName,
+            weight: z.string().regex(/^\d{3}( \d{3,4})?$/),
+            file: z.string(),
+            range: z
+              .string()
+              .regex(/^[U+0-9A-F,\- ]+$/i)
+              .optional(),
+          }),
+        )
+        .optional(),
+    })
+    .optional(),
+  logo: z
+    .strictObject({
+      onDark: z.string().optional().describe('SVG file used over dark backgrounds'),
+      onLight: z.string().optional().describe('SVG file used over light backgrounds'),
+      coverHeight: z.number().positive().optional(),
+      clearance: z.number().min(0).optional().describe('Free space around the logo'),
+      ratio: z.number().positive().optional(),
+    })
+    .refine((logo) => logo.onDark ?? logo.onLight, 'needs onDark or onLight')
+    .optional(),
+  sizes: z
+    .strictObject({
+      title: z.number().min(20).max(72).optional(),
+      body: z.number().min(12).max(32).optional(),
+      small: z.number().min(12).max(28).optional(),
+      cover: z.number().min(32).max(140).optional(),
+      section: z.number().min(32).max(120).optional(),
+      corner: z.number().min(0).max(60).optional(),
+      grow: z
+        .array(z.number().min(0).max(12))
+        .min(1)
+        .optional()
+        .describe('Text growth to try on sparse slides'),
+    })
+    .optional(),
+  art: pageArt.optional().describe('Artwork behind the opening pages'),
+  openings: z
+    .record(z.string().regex(NAME, 'use names such as "night-cover"'), opening)
+    .refine((openings) => !BACKGROUNDS.some((name) => name in openings), 'cannot reuse a built-in name')
+    .optional()
+    .describe('More opening pages. A card asks for one by name in its background'),
+  guidelines: z.array(z.string()).optional().describe('Rules of use, written for the AI that creates decks'),
+});
+
+export type BrandData = z.infer<typeof brandSchema>;
+export type BrandArt = z.infer<typeof art>;
+
+/** An opening page of the brand: what changes in the theme, and the artwork. */
+export interface BrandOpening {
+  theme: Pick<Theme, 'coverBackground' | 'coverText' | 'coverMuted' | 'logo'>;
+  art?: BrandArt;
+  /** Palette of the whole deck when this page opens it. */
+  palette?: string;
+}
+
+/** Other official colors of the brand: what changes in it when a deck uses them. */
+export interface BrandPalette extends Pick<Brand, 'themes' | 'art'> {
+  purpose?: string;
+}
+
+export type ThemeMode = 'light' | 'dark';
+type Gradient = [string, string, string];
+
+export interface Theme {
+  background: Gradient;
+  coverBackground: Gradient;
+  text: string;
+  muted: string;
+  box: string;
+  border: string;
+  accent: string;
+  onAccent: string;
+  /** Fills the pages with the accent background. */
+  accentPage: string;
+  onAccentPage: string;
+  accentText: string;
+  neutral: string;
+  tableHeader: string;
+  onTableHeader: string;
+  group: string;
+  code: string;
+  onCode: string;
+  coverText: string;
+  coverMuted: string;
+  /** Colors that tell series and categories apart, in order. The ones a brand leaves out are derived. */
+  series: string[];
+  logo: 'onDark' | 'onLight';
+}
+
+export interface BrandSizes {
+  title: number;
+  body: number;
+  small: number;
+  cover: number;
+  section: number;
+  corner: number;
+  grow: number[];
+}
+
+export interface BrandLogo {
+  onDark: string;
+  onLight: string;
+  coverHeight: number;
+  clearance: number;
+  ratio: number;
+}
+
+/** Reads the brand's own files: fonts, logo and artwork. */
+export interface BrandAssets {
+  text(file: string): string;
+  base64(file: string): string;
+}
+
+export interface Brand {
+  name: string;
+  language: string;
+  mode: ThemeMode;
+  themes: Record<ThemeMode, Theme>;
+  sizes: BrandSizes;
+  fonts: Required<Omit<NonNullable<BrandData['fonts']>, 'heading' | 'web'>> & {
+    heading?: string;
+    web: boolean;
+  };
+  logo: BrandLogo | null;
+  art: NonNullable<BrandData['art']>;
+  openings: Record<string, BrandOpening>;
+  palettes: Record<string, BrandPalette>;
+  guidelines: string[];
+  metrics: FontMetrics;
+  /** Icons this brand brings or redraws. */
+  icons: Icons;
+  assets: BrandAssets;
+  /** Contrast below the recommendation. Nothing given by the person is ever replaced, only warned about. */
+  warnings: string[];
+}
+
+/** Backgrounds are three-stop vertical gradients. A single color becomes three equal stops. */
+const asGradient = (value: string | Gradient): Gradient =>
+  Array.isArray(value) ? value : [value, value, value];
+
+function deriveTheme(
+  { accent, accentPage = accent }: BrandData['colors'],
+  page: Gradient,
+  cover: Gradient,
+  isDark: boolean,
+  overrides?: BrandData['colors']['lightOverrides'],
+): Theme {
+  const base = page[1];
+  const edge = mix(isDark ? WHITE : INK, accent, 0.3);
+  const text = isDark ? WHITE : mix(INK, accent, 0.05);
+  const tableHeader = isDark ? mix(base, WHITE, 0.13) : mix(INK, accent, 0.12);
+  const coverText = textOn(cover[1]);
+  return {
+    background: page,
+    coverBackground: cover,
+    text,
+    muted: legibleOn(mix(text, base, 0.28), base, 6),
+    box: isDark ? mix(base, mix(accent, WHITE, 0.5), 0.09) : mix(base, accent, 0.09),
+    border: mix(base, edge, 0.2),
+    accent,
+    onAccent: textOn(accent),
+    accentPage,
+    onAccentPage: overrides?.onAccent && accentPage === accent ? overrides.onAccent : textOn(accentPage),
+    accentText: legibleOn(accent, base),
+    neutral: mix(base, edge, 0.42),
+    tableHeader,
+    onTableHeader: textOn(tableHeader),
+    group: mix(base, accent, isDark ? 0.06 : 0.1),
+    code: isDark ? mix(base, '#000000', 0.45) : mix(base, INK, 0.04),
+    onCode: isDark ? '#e6ebe8' : text,
+    coverText,
+    coverMuted: mix(coverText, cover[1], 0.2),
+    series: [],
+    logo: coverText === WHITE ? 'onDark' : 'onLight',
+    ...overrides,
+  };
+}
+
+function createOpening({
+  background,
+  text,
+  muted,
+  logo,
+  art,
+  palette,
+}: z.infer<typeof opening>): BrandOpening {
+  const page = asGradient(background);
+  const coverText = text ?? textOn(page[1]);
+  const isLight = contrast(coverText, '#000000') > contrast(coverText, WHITE);
+  const coverMuted = muted ?? mix(coverText, page[1], 0.2);
+  return {
+    theme: { coverBackground: page, coverText, coverMuted, logo: logo ?? (isLight ? 'onDark' : 'onLight') },
+    art,
+    palette,
+  };
+}
+
+const openingWarnings = (openings: Brand['openings']): string[] =>
+  Object.entries(openings).flatMap(([name, { theme }]) => {
+    const ratio = contrast(theme.coverText, theme.coverBackground[1]);
+    return ratio < MINIMUM_CONTRAST
+      ? [`opening ${name}: text has contrast ${ratio.toFixed(1)}, and ${MINIMUM_CONTRAST} is recommended`]
+      : [];
+  });
+
+function contrastWarnings(themes: Record<ThemeMode, Theme>): string[] {
+  const warnings: string[] = [];
+  for (const [mode, t] of Object.entries(themes)) {
+    const pairs: [string, string, string][] = [
+      ['text on background', t.text, t.background[2]],
+      ['muted on background', t.muted, t.background[2]],
+      ['onAccent on accent', t.onAccent, t.accent],
+      ['text on box', t.text, t.box],
+      ['onTableHeader on tableHeader', t.onTableHeader, t.tableHeader],
+    ];
+    for (const [label, front, back] of pairs) {
+      const ratio = contrast(front, back);
+      if (ratio < MINIMUM_CONTRAST)
+        warnings.push(
+          `${mode} theme: ${label} has contrast ${ratio.toFixed(1)}, and ${MINIMUM_CONTRAST} is recommended`,
+        );
+    }
+  }
+  return warnings;
+}
+
+function createThemes(colors: BrandData['colors']): Record<ThemeMode, Theme> {
+  const light = asGradient(colors.light ?? WHITE);
+  const dark = asGradient(colors.dark ?? mix('#0c0f13', colors.accent, 0.07));
+  return {
+    light: deriveTheme(colors, light, asGradient(colors.coverLight ?? light), false, colors.lightOverrides),
+    dark: deriveTheme(colors, dark, asGradient(colors.coverDark ?? dark), true, colors.darkOverrides),
+  };
+}
+
+/** Goes through the same derivation as the brand, so that what depends on a changed color follows it. */
+function createPalette(
+  { purpose, colors, art }: z.infer<typeof palette>,
+  brand: Pick<BrandData, 'colors' | 'art'>,
+): BrandPalette {
+  const themes = createThemes({
+    ...brand.colors,
+    ...colors,
+    lightOverrides: { ...brand.colors.lightOverrides, ...colors.lightOverrides },
+    darkOverrides: { ...brand.colors.darkOverrides, ...colors.darkOverrides },
+  });
+  return { purpose, themes, art: { ...brand.art, ...art } };
+}
+
+/** The brand in the colors of one of its palettes. The only place where they are swapped. */
+export function inPalette(brand: Brand, name: string | undefined): Brand {
+  if (name === undefined || name === DEFAULT_PALETTE) return brand;
+  if (!Object.hasOwn(brand.palettes, name)) throw new InputError(unknownPalette(name, brand));
+  const { themes, art } = brand.palettes[name];
+  return { ...brand, themes, art };
+}
+
+export const paletteNames = ({ palettes }: Pick<Brand, 'palettes'>): string[] =>
+  Object.keys(palettes).length ? [DEFAULT_PALETTE, ...Object.keys(palettes)] : [];
+
+export function unknownPalette(name: string, brand: Pick<Brand, 'name' | 'palettes'>): string {
+  const names = paletteNames(brand);
+  return `asks for the palette "${name}", which the brand ${brand.name} does not have. ${
+    names.length ? `Use: ${names.join(', ')}` : 'It has none'
+  }`;
+}
+
+/** Arial with some slack: used when the brand font was not measured, so we never promise a fit we cannot keep. */
+function paddedArial(): FamilyMetrics {
+  const pad = (table: Record<string, number>) =>
+    Object.fromEntries(Object.entries(table).map(([char, width]) => [char, width * 1.08]));
+  const [regular, bold] = [pad(ARIAL[400]), pad(ARIAL[700])];
+  return { 400: regular, 500: regular, 600: bold, 700: bold };
+}
+
+function svgAspectRatio(svg: string): number {
+  const viewBox = /viewBox="([^"]+)"/
+    .exec(svg)?.[1]
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  if (viewBox?.length !== 4)
+    throw schemaError('logo', [{ path: ['logo'], message: 'must be an SVG with a viewBox' }]);
+  return viewBox[2] / viewBox[3];
+}
+
+function prepareLogo(logo: NonNullable<BrandData['logo']>, assets: BrandAssets): BrandLogo {
+  const onDark = (logo.onDark ?? logo.onLight)!;
+  return {
+    onDark,
+    onLight: logo.onLight ?? onDark,
+    coverHeight: logo.coverHeight ?? 34,
+    clearance: logo.clearance ?? 16,
+    ratio: logo.ratio ?? svgAspectRatio(assets.text(onDark)),
+  };
+}
+
+/** Advance widths of the brand fonts, produced by measuring them in a browser. */
+export interface MeasuredFonts {
+  screen: FamilyMetrics;
+  heading?: FamilyMetrics;
+}
+
+export const parseBrand = (input: unknown): BrandData => {
+  const result = brandSchema.safeParse(input);
+  if (!result.success) throw schemaError('invalid brand', result.error.issues);
+  return result.data;
+};
+
+/**
+ * Turns brand data into a brand the engine can draw with. It never touches the disk, so it also serves a brand that
+ * came from a database or from a conversation.
+ */
+export function createBrand(
+  input: unknown,
+  assets: BrandAssets,
+  measured?: MeasuredFonts,
+  icons: unknown = {},
+): Brand {
+  const data = parseBrand(input);
+  const { fonts } = data;
+  const themes = createThemes(data.colors);
+  const palettes = Object.fromEntries(
+    Object.entries(data.palettes ?? {}).map(([name, value]) => [name, createPalette(value, data)]),
+  );
+  const openings = Object.fromEntries(
+    Object.entries(data.openings ?? {}).map(([name, value]) => [name, createOpening(value)]),
+  );
+  for (const [name, { palette }] of Object.entries(openings)) {
+    if (palette !== undefined && !Object.hasOwn(palettes, palette))
+      throw new InputError(`opening "${name}" ${unknownPalette(palette, { name: data.name, palettes })}`);
+  }
+  return {
+    name: data.name,
+    language: data.language ?? 'en',
+    mode: data.mode ?? 'light',
+    themes,
+    sizes: {
+      title: 38,
+      body: 18,
+      small: 16,
+      cover: 72,
+      section: 60,
+      corner: 12,
+      grow: [4, 2, 0],
+      ...data.sizes,
+    },
+    fonts: {
+      family: 'Arial',
+      mono: 'monospace',
+      office: 'Arial',
+      officeMono: 'Courier New',
+      files: [],
+      web: false,
+      ...fonts,
+    },
+    logo: data.logo ? prepareLogo(data.logo, assets) : null,
+    art: data.art ?? {},
+    openings,
+    palettes,
+    guidelines: data.guidelines ?? [],
+    metrics: { screen: measured?.screen ?? paddedArial(), heading: measured?.heading, office: ARIAL },
+    icons: parseIcons(icons),
+    assets,
+    warnings: [
+      ...contrastWarnings(themes),
+      ...Object.entries(palettes).flatMap(([name, palette]) =>
+        contrastWarnings(palette.themes).map((warning) => `palette ${name}, ${warning}`),
+      ),
+      ...openingWarnings(openings),
+    ],
+  };
+}
+
+/** The brand used when nobody chose one. */
+export const neutralBrand = (): Brand =>
+  createBrand({ name: 'Neutral', colors: { accent: '#2f6df6' } }, { text: () => '', base64: () => '' });
+
+/** Google Fonts address with the brand families, when the brand asks for web fonts. */
+export function webFontsUrl({ fonts }: Brand): string | null {
+  if (!fonts.web) return null;
+  const families = [...new Set([fonts.family, fonts.heading].filter((name) => name !== undefined))];
+  const query = families.map((name) => `${encodeURIComponent(name)}:400,500,600,700`).join('%7C');
+  return `https://fonts.googleapis.com/css?family=${query}&subset=latin,latin-ext&display=swap`;
+}

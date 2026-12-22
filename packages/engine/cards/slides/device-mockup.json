@@ -1,0 +1,113 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "slide",
+  "id": "device-mockup",
+  "version": "1.0.0",
+  "name": "Device mockup",
+  "purpose": "Presents an app or a site on the device it was made for.",
+  "props": {
+    "title": {
+      "type": "text",
+      "max": 90,
+      "required": true
+    },
+    "lead": {
+      "type": "text",
+      "max": 160
+    },
+    "devices": {
+      "type": "component",
+      "of": "devices",
+      "required": true
+    },
+    "text": {
+      "type": "text",
+      "max": 300
+    },
+    "bullets": {
+      "type": "list",
+      "of": {
+        "type": "text",
+        "max": 140
+      },
+      "min": 1,
+      "max": 6,
+      "about": "Short sentences"
+    },
+    "source": {
+      "type": "text",
+      "max": 160,
+      "about": "Where the data comes from, only when there is a real source. Otherwise leave it out: never invent one or use it for other notes"
+    }
+  },
+  "options": {
+    "side": {
+      "type": "choice",
+      "of": ["right", "left"],
+      "default": "right",
+      "about": "Side of the devices"
+    }
+  },
+  "frame": "content",
+  "body": {
+    "type": "row",
+    "gap": 64,
+    "reverse": {
+      "eq": ["$style.side", "left"]
+    },
+    "children": [
+      {
+        "type": "text",
+        "valign": "middle",
+        "if": {
+          "any": ["$text", "$bullets"]
+        },
+        "paragraphs": [
+          {
+            "text": "$text",
+            "size": "body+2",
+            "color": "muted",
+            "lineHeight": 1.45,
+            "gap": 14
+          },
+          {
+            "text": "$item",
+            "each": "$bullets",
+            "size": "body+2",
+            "color": "muted",
+            "bullet": true,
+            "lineHeight": 1.35,
+            "gap": 12
+          }
+        ]
+      },
+      {
+        "type": "use",
+        "card": "devices",
+        "with": "$devices",
+        "width": {
+          "fr": 1.5
+        }
+      }
+    ]
+  },
+  "example": {
+    "title": "The new store",
+    "bullets": ["The lamp opens on the first screen", "Three steps to buy"],
+    "devices": {
+      "screens": [
+        {
+          "device": "laptop",
+          "file": "example.png",
+          "alt": "Home page of the store"
+        },
+        {
+          "device": "phone",
+          "file": "example.png",
+          "alt": "The same page on a phone"
+        }
+      ]
+    }
+  }
+}

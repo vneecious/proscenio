@@ -1,0 +1,155 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "flow",
+  "version": "1.0.0",
+  "name": "Flow",
+  "purpose": "A process in sequence, one step after the other.",
+  "avoid": "using it when a step may receive from many others: use network.",
+  "rules": ["Name steps with a noun or a short verb phrase.", "Highlight at most one step."],
+  "props": {
+    "steps": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "title": {
+            "type": "text",
+            "max": 40,
+            "required": true
+          },
+          "text": {
+            "type": "text",
+            "max": 120
+          },
+          "when": {
+            "type": "text",
+            "max": 24,
+            "about": "Deadline or duration"
+          },
+          "highlight": {
+            "type": "boolean"
+          }
+        }
+      },
+      "min": 2,
+      "max": 12,
+      "required": true
+    }
+  },
+  "options": {
+    "shape": {
+      "type": "choice",
+      "of": ["filled", "outline", "bar", "open"],
+      "default": "filled",
+      "about": "How boxes look"
+    },
+    "corners": {
+      "type": "choice",
+      "of": ["brand", "square", "soft", "round"],
+      "default": "brand",
+      "about": "Corners of the boxes. \"brand\" uses the size the brand defines"
+    },
+    "connector": {
+      "type": "choice",
+      "of": ["arrow", "line", "none", "chevron"],
+      "default": "arrow",
+      "about": "How steps link to each other"
+    },
+    "numbered": {
+      "type": "boolean",
+      "default": false,
+      "about": "Number on each step"
+    }
+  },
+  "outputs": {
+    "html": "Steps show up one click at a time and arrows draw themselves.",
+    "pdf": "All steps visible.",
+    "pptx": "Shapes with connectors that stay glued when a box moves."
+  },
+  "body": {
+    "type": "grid",
+    "minWidth": 158,
+    "maxColumns": 7,
+    "reveal": true,
+    "connect": "$style.connector",
+    "gap": {
+      "match": "$style.connector",
+      "cases": {
+        "chevron": 6,
+        "none": 24
+      },
+      "else": 44
+    },
+    "children": {
+      "each": "$steps",
+      "node": {
+        "type": "text",
+        "target": "$item",
+        "grow": 70,
+        "box": {
+          "shape": "$style.shape",
+          "corners": "$style.corners",
+          "highlight": "$item.highlight",
+          "chevron": {
+            "eq": ["$style.connector", "chevron"]
+          },
+          "pad": [20, 24, 20, 22],
+          "minHeight": 84
+        },
+        "paragraphs": [
+          {
+            "if": "$style.numbered",
+            "text": "$number",
+            "size": 28,
+            "weight": 600,
+            "color": "accentText",
+            "lineHeight": 1.15,
+            "gap": 6
+          },
+          {
+            "text": "$item.when",
+            "size": "small",
+            "weight": 600,
+            "color": "accentText",
+            "gap": 8
+          },
+          {
+            "text": "$item.title",
+            "size": "body+4",
+            "weight": 600,
+            "lineHeight": 1.2,
+            "gap": 8
+          },
+          {
+            "text": "$item.text",
+            "size": "body",
+            "color": "muted",
+            "lineHeight": 1.4
+          }
+        ]
+      }
+    }
+  },
+  "example": {
+    "steps": [
+      {
+        "title": "Brief",
+        "text": "What the client needs"
+      },
+      {
+        "title": "Concept",
+        "text": "Two directions"
+      },
+      {
+        "title": "Client approves",
+        "text": "One round of changes",
+        "highlight": true
+      },
+      {
+        "title": "Production"
+      }
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "timeline",
+  "version": "1.0.0",
+  "name": "Timeline",
+  "purpose": "Events in time, with dates.",
+  "avoid": "using it for work with a duration: use schedule.",
+  "props": {
+    "events": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "when": {
+            "type": "text",
+            "max": 16,
+            "required": true
+          },
+          "text": {
+            "type": "text",
+            "max": 80,
+            "required": true
+          },
+          "highlight": {
+            "type": "boolean"
+          }
+        }
+      },
+      "min": 2,
+      "max": 12,
+      "required": true
+    }
+  },
+  "outputs": {
+    "html": "Events enter in order.",
+    "pdf": "All events.",
+    "pptx": "Editable shapes and text."
+  },
+  "body": {
+    "type": "grid",
+    "minWidth": 128,
+    "maxColumns": 8,
+    "gap": 0,
+    "children": {
+      "each": "$events",
+      "node": {
+        "type": "stack",
+        "pad": [0, 0, 20, 0],
+        "children": [
+          {
+            "type": "layers",
+            "children": [
+              {
+                "type": "line",
+                "pad": [7, 0, 7, 0],
+                "weight": 2,
+                "color": "neutral"
+              },
+              {
+                "type": "dot",
+                "size": 16,
+                "highlight": "$item.highlight"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "before": 18,
+            "pad": [0, 22, 0, 0],
+            "target": "$item",
+            "paragraphs": [
+              {
+                "text": "$item.when",
+                "size": "body+1",
+                "weight": 600,
+                "lineHeight": 1.25,
+                "gap": 5,
+                "color": {
+                  "when": "$item.highlight",
+                  "then": "accentText",
+                  "else": "text"
+                }
+              },
+              {
+                "text": "$item.text",
+                "size": "small",
+                "color": "muted",
+                "lineHeight": 1.32
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "example": {
+    "events": [
+      {
+        "when": "February",
+        "text": "Pilot batch"
+      },
+      {
+        "when": "March",
+        "text": "Night photos"
+      },
+      {
+        "when": "June",
+        "text": "Launch",
+        "highlight": true
+      }
+    ]
+  }
+}

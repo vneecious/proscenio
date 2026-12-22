@@ -1,0 +1,86 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "cycle",
+  "version": "1.0.0",
+  "name": "Cycle",
+  "purpose": "Steps that start again.",
+  "avoid": "using it when the last step does not lead to the first: use flow.",
+  "props": {
+    "steps": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "title": {
+            "type": "text",
+            "max": 40,
+            "required": true
+          },
+          "text": {
+            "type": "text",
+            "max": 90
+          },
+          "highlight": {
+            "type": "boolean",
+            "about": "At most one"
+          }
+        }
+      },
+      "min": 3,
+      "max": 6,
+      "required": true,
+      "about": "What happens in each one, in one or two words"
+    },
+    "center": {
+      "type": "text",
+      "max": 40,
+      "about": "What the cycle is about"
+    }
+  },
+  "options": {
+    "shape": {
+      "type": "choice",
+      "of": ["filled", "outline"],
+      "default": "filled",
+      "about": "How boxes look"
+    },
+    "corners": {
+      "type": "choice",
+      "of": ["brand", "square", "soft", "round"],
+      "default": "brand",
+      "about": "Corners of the boxes. \"brand\" uses the size the brand defines"
+    }
+  },
+  "outputs": {
+    "html": "Steps that enter in order, around the circle.",
+    "pdf": "The whole cycle.",
+    "pptx": "Editable shapes and text."
+  },
+  "body": {
+    "type": "draw",
+    "block": "cycle"
+  },
+  "example": {
+    "center": "One collection",
+    "steps": [
+      {
+        "title": "Listen",
+        "text": "Customers and stores"
+      },
+      {
+        "title": "Draw",
+        "text": "Shapes and folds"
+      },
+      {
+        "title": "Test",
+        "text": "A pilot batch"
+      },
+      {
+        "title": "Sell",
+        "text": "Site and fairs"
+      }
+    ]
+  }
+}

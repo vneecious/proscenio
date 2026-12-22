@@ -1,0 +1,100 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "calendar",
+  "version": "1.0.0",
+  "name": "Calendar",
+  "purpose": "What happens on each day of a month or a week.",
+  "rules": ["Titles of one or two words. The details go in another slide."],
+  "props": {
+    "month": {
+      "type": "text",
+      "max": 7,
+      "about": "Year and month, such as 2027-03",
+      "required": true
+    },
+    "week": {
+      "type": "integer",
+      "min": 1,
+      "max": 6,
+      "about": "Shows only this week of the month"
+    },
+    "entries": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "date": {
+            "type": "text",
+            "max": 10,
+            "about": "Such as 2027-03-15",
+            "required": true
+          },
+          "title": {
+            "type": "text",
+            "max": 24,
+            "required": true
+          },
+          "category": {
+            "type": "text",
+            "max": 20,
+            "about": "One of the categories"
+          }
+        }
+      },
+      "min": 1,
+      "max": 60,
+      "required": true
+    },
+    "categories": {
+      "type": "list",
+      "of": {
+        "type": "text",
+        "max": 20
+      },
+      "min": 1,
+      "max": 5,
+      "about": "Each one gets a color and goes in the legend"
+    },
+    "firstDay": {
+      "type": "choice",
+      "of": ["sunday", "monday"],
+      "about": "The default is sunday"
+    }
+  },
+  "outputs": {
+    "html": "Entries that enter week by week.",
+    "pdf": "The whole month.",
+    "pptx": "Editable shapes and text."
+  },
+  "body": {
+    "type": "draw",
+    "block": "calendar"
+  },
+  "example": {
+    "month": "2027-03",
+    "categories": ["Site", "Social"],
+    "entries": [
+      {
+        "date": "2027-03-02",
+        "title": "Teaser",
+        "category": "Social"
+      },
+      {
+        "date": "2027-03-09",
+        "title": "Store opens",
+        "category": "Site"
+      },
+      {
+        "date": "2027-03-09",
+        "title": "Launch video",
+        "category": "Social"
+      },
+      {
+        "date": "2027-03-20",
+        "title": "Night fair"
+      }
+    ]
+  }
+}

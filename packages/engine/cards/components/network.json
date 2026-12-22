@@ -1,0 +1,120 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "network",
+  "version": "1.0.0",
+  "name": "Network",
+  "purpose": "Relations in which a box may receive from many others.",
+  "avoid": "using it for a plain sequence (flow) or a hierarchy (tree).",
+  "props": {
+    "nodes": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "id": {
+            "type": "id",
+            "required": true
+          },
+          "title": {
+            "type": "text",
+            "max": 32,
+            "required": true
+          },
+          "text": {
+            "type": "text",
+            "max": 70
+          },
+          "highlight": {
+            "type": "boolean"
+          }
+        }
+      },
+      "min": 2,
+      "max": 20,
+      "required": true
+    },
+    "links": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "from": {
+            "type": "text",
+            "max": 60,
+            "about": "id of a box",
+            "required": true
+          },
+          "to": {
+            "type": "text",
+            "max": 60,
+            "about": "id of a box",
+            "required": true
+          }
+        }
+      },
+      "min": 1,
+      "max": 40,
+      "required": true
+    }
+  },
+  "options": {
+    "shape": {
+      "type": "choice",
+      "of": ["filled", "outline", "bar", "open"],
+      "default": "filled",
+      "about": "How boxes look"
+    },
+    "corners": {
+      "type": "choice",
+      "of": ["brand", "square", "soft", "round"],
+      "default": "brand",
+      "about": "Corners of the boxes. \"brand\" uses the size the brand defines"
+    }
+  },
+  "outputs": {
+    "html": "Lines draw themselves, column by column, on click.",
+    "pdf": "All boxes and lines.",
+    "pptx": "Shapes with connectors that stay glued when a box moves."
+  },
+  "body": {
+    "type": "draw",
+    "block": "network"
+  },
+  "example": {
+    "nodes": [
+      {
+        "id": "photos",
+        "title": "Photos"
+      },
+      {
+        "id": "text",
+        "title": "Text"
+      },
+      {
+        "id": "page",
+        "title": "Product page",
+        "highlight": true
+      },
+      {
+        "id": "ads",
+        "title": "Ads"
+      }
+    ],
+    "links": [
+      {
+        "from": "photos",
+        "to": "page"
+      },
+      {
+        "from": "text",
+        "to": "page"
+      },
+      {
+        "from": "page",
+        "to": "ads"
+      }
+    ]
+  }
+}

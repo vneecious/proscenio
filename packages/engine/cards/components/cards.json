@@ -1,0 +1,139 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "cards",
+  "version": "1.0.0",
+  "name": "Cards",
+  "purpose": "Ideas of the same level, side by side.",
+  "avoid": "using it when the order matters: use flow.",
+  "props": {
+    "items": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "title": {
+            "type": "text",
+            "max": 50,
+            "required": true
+          },
+          "text": {
+            "type": "text",
+            "max": 220
+          },
+          "bullets": {
+            "type": "list",
+            "of": {
+              "type": "text",
+              "max": 140
+            },
+            "min": 1,
+            "max": 6,
+            "about": "Short sentences"
+          },
+          "highlight": {
+            "type": "boolean",
+            "about": "At most one"
+          }
+        }
+      },
+      "min": 2,
+      "max": 12,
+      "required": true
+    }
+  },
+  "options": {
+    "shape": {
+      "type": "choice",
+      "of": ["filled", "outline", "bar", "open"],
+      "default": "filled",
+      "about": "How boxes look"
+    },
+    "corners": {
+      "type": "choice",
+      "of": ["brand", "square", "soft", "round"],
+      "default": "brand",
+      "about": "Corners of the boxes. \"brand\" uses the size the brand defines"
+    },
+    "numbered": {
+      "type": "boolean",
+      "default": false,
+      "about": "Number on each card"
+    }
+  },
+  "outputs": {
+    "html": "Boxes that enter in order.",
+    "pdf": "All boxes.",
+    "pptx": "Editable shapes and text."
+  },
+  "body": {
+    "type": "grid",
+    "gap": 24,
+    "minWidth": 210,
+    "maxColumns": 4,
+    "children": {
+      "each": "$items",
+      "node": {
+        "type": "text",
+        "target": "$item",
+        "grow": 40,
+        "box": {
+          "shape": "$style.shape",
+          "corners": "$style.corners",
+          "highlight": "$item.highlight",
+          "pad": [24, 24, 24, 24]
+        },
+        "paragraphs": [
+          {
+            "if": "$style.numbered",
+            "text": "$number",
+            "size": 30,
+            "weight": 600,
+            "color": "accentText",
+            "lineHeight": 1.15,
+            "gap": 8
+          },
+          {
+            "text": "$item.title",
+            "size": "body+5",
+            "weight": 600,
+            "lineHeight": 1.2,
+            "gap": 10
+          },
+          {
+            "text": "$item.text",
+            "size": "body",
+            "color": "muted",
+            "lineHeight": 1.4,
+            "gap": 10
+          },
+          {
+            "each": "$item.bullets",
+            "text": "$item",
+            "size": "body",
+            "color": "muted",
+            "bullet": true,
+            "gap": 8
+          }
+        ]
+      }
+    }
+  },
+  "example": {
+    "items": [
+      {
+        "title": "Paper",
+        "text": "Folded by hand, with natural wax"
+      },
+      {
+        "title": "Light",
+        "text": "Warm, with no visible bulb"
+      },
+      {
+        "title": "Assembly",
+        "text": "No tools, in two minutes"
+      }
+    ]
+  }
+}

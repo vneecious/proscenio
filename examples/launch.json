@@ -1,0 +1,302 @@
+{
+  "title": "Pirilume, Clear Night line",
+  "template": "pirilume",
+  "slides": [
+    {
+      "id": "cover",
+      "card": "cover",
+      "title": "Clear Night",
+      "lead": "The first line of paper lamps for balconies",
+      "footnote": "Launch plan, 2027"
+    },
+    {
+      "id": "idea",
+      "card": "statement",
+      "statement": "Party light on an ordinary Tuesday",
+      "support": "The idea that guides the whole line"
+    },
+    {
+      "id": "numbers",
+      "card": "key-numbers",
+      "title": "What the line must deliver",
+      "metrics": {
+        "items": [
+          {
+            "value": "3",
+            "label": "models at launch",
+            "text": "Moon, Shell and Balloon"
+          },
+          {
+            "value": "$29",
+            "label": "entry price",
+            "text": "Tool-free assembly",
+            "highlight": true
+          },
+          {
+            "value": "40 days",
+            "label": "of simulated rain",
+            "text": "Paper with natural wax"
+          }
+        ]
+      }
+    },
+    {
+      "id": "road",
+      "card": "process",
+      "title": "From drawing to balcony",
+      "flow": {
+        "steps": [
+          {
+            "title": "Drawing",
+            "text": "Three shapes from a single fold"
+          },
+          {
+            "title": "Test",
+            "text": "Rain, wind and strong sun"
+          },
+          {
+            "title": "Pilot batch",
+            "text": "200 pieces with old clients",
+            "highlight": true
+          },
+          {
+            "title": "Store",
+            "text": "Site and street fairs"
+          }
+        ]
+      },
+      "columns": {
+        "items": [
+          {
+            "bullets": ["Approved shapes", "Paper with natural wax"],
+            "heading": "What we have"
+          },
+          {
+            "bullets": ["Results of the pilot batch", "Photos at night"],
+            "heading": "What is missing"
+          }
+        ]
+      }
+    },
+    {
+      "id": "models",
+      "card": "data-table",
+      "title": "Three models, three uses",
+      "table": {
+        "columns": ["Model", "Where it goes", "Price"],
+        "widths": [1, 2, 1],
+        "highlight": 2,
+        "rows": [
+          ["Moon", "Hanging over the table", "$29"],
+          ["Shell", "On the wall, by the door", "$37"],
+          ["Balloon", "On the floor, among the plants", "$49"]
+        ]
+      },
+      "note": "**Our bet:** Shell solves the small balcony, which is the most common one."
+    },
+    {
+      "id": "channels",
+      "card": "data-chart",
+      "title": "Where sales will come from",
+      "chart": {
+        "type": "donut",
+        "format": "percent",
+        "highlight": 1,
+        "labels": ["Site", "Fairs", "Partner stores"],
+        "series": [
+          {
+            "name": "Sales",
+            "values": [55, 30, 15]
+          }
+        ],
+        "details": [
+          {
+            "label": "Site",
+            "labels": ["Search", "Social", "Email"],
+            "values": [28, 17, 10]
+          }
+        ]
+      },
+      "reading": "More than half comes from the site. That is why the night photos are the most important piece."
+    },
+    {
+      "id": "growth",
+      "card": "data-chart",
+      "title": "How each channel grows",
+      "chart": {
+        "type": "column",
+        "stack": "stacked",
+        "labels": ["Jun", "Jul", "Aug", "Sep"],
+        "series": [
+          {
+            "name": "Site",
+            "values": [120, 180, 260, 340]
+          },
+          {
+            "name": "Fairs",
+            "values": [90, 110, 120, 150]
+          },
+          {
+            "name": "Partner stores",
+            "values": [20, 45, 70, 95]
+          }
+        ]
+      }
+    },
+    {
+      "id": "team",
+      "card": "hierarchy",
+      "title": "Who takes care of what",
+      "tree": {
+        "nodes": [
+          {
+            "id": "studio",
+            "title": "Studio"
+          },
+          {
+            "id": "design",
+            "title": "Design",
+            "parent": "studio"
+          },
+          {
+            "id": "sales",
+            "title": "Sales",
+            "parent": "studio"
+          },
+          {
+            "id": "lamps",
+            "title": "Lamps",
+            "parent": "design"
+          },
+          {
+            "id": "packaging",
+            "title": "Packaging",
+            "parent": "design"
+          },
+          {
+            "id": "site",
+            "title": "Site",
+            "parent": "sales"
+          }
+        ]
+      }
+    },
+    {
+      "id": "when",
+      "card": "roadmap",
+      "title": "When it happens",
+      "schedule": {
+        "periods": ["Feb", "Mar", "Apr", "May", "Jun"],
+        "tracks": [
+          {
+            "name": "Pilot batch",
+            "text": "200 pieces",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "name": "Photos and site",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "name": "Launch",
+            "start": 5,
+            "end": 5,
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "shapes",
+      "card": "composition",
+      "title": "One fold, two paths",
+      "areas": [
+        {
+          "blocks": [
+            {
+              "card": "canvas",
+              "height": 320,
+              "elements": [
+                {
+                  "id": "idea",
+                  "kind": "ellipse",
+                  "x": 0,
+                  "y": 90,
+                  "w": 180,
+                  "h": 140,
+                  "title": "Idea",
+                  "fill": "accent"
+                },
+                {
+                  "id": "sketch",
+                  "kind": "box",
+                  "x": 300,
+                  "y": 20,
+                  "w": 260,
+                  "h": 110,
+                  "title": "Sketch",
+                  "text": "By hand, in one day"
+                },
+                {
+                  "id": "model",
+                  "kind": "box",
+                  "x": 300,
+                  "y": 190,
+                  "w": 260,
+                  "h": 110,
+                  "title": "Model",
+                  "text": "Folded paper, real size"
+                },
+                {
+                  "kind": "arrow",
+                  "from": "idea",
+                  "to": "sketch"
+                },
+                {
+                  "kind": "arrow",
+                  "from": "idea",
+                  "to": "model"
+                },
+                {
+                  "kind": "polygon",
+                  "points": [
+                    {
+                      "x": 700,
+                      "y": 40
+                    },
+                    {
+                      "x": 900,
+                      "y": 160
+                    },
+                    {
+                      "x": 700,
+                      "y": 280
+                    }
+                  ],
+                  "fill": "border"
+                },
+                {
+                  "kind": "text",
+                  "x": 940,
+                  "y": 112,
+                  "w": 196,
+                  "h": 100,
+                  "title": "One choice",
+                  "size": "title"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "card": "closing",
+      "title": "Shall we light it?",
+      "lead": "Next step: approve the pilot batch"
+    }
+  ]
+}

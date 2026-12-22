@@ -1,0 +1,66 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "embed",
+  "version": "1.0.0",
+  "name": "Embed",
+  "purpose": "Ready-made SVG or HTML, shown in isolation, for what neither the other cards nor a canvas can draw.",
+  "avoid": "using it for anything a person will want to edit in PowerPoint, where it becomes a picture: use canvas.",
+  "rules": [
+    "No scripts, links, forms or anything loaded from the network. Pictures go inside, as data: addresses.",
+    "Use the colors and the font of the brand: var(--accent), var(--on-accent), var(--accent-text), var(--text), var(--muted), var(--box), var(--border), var(--neutral), var(--background) and var(--font).",
+    "CSS may animate from a hidden or moved state to the normal one. The normal style is what the PDF and PowerPoint show.",
+    "Text must reach the slide at 12 or more, after the drawing shrinks to its area. Draw it at the size it will have."
+  ],
+  "props": {
+    "format": {
+      "type": "choice",
+      "of": ["svg", "html"],
+      "required": true
+    },
+    "markup": {
+      "type": "text",
+      "max": 60000,
+      "multiline": true,
+      "required": true,
+      "about": "An <svg> element with a viewBox, or the content of an HTML body"
+    },
+    "alt": {
+      "type": "text",
+      "max": 200,
+      "required": true,
+      "about": "Describes it to people who cannot see it"
+    },
+    "width": {
+      "type": "number",
+      "min": 40,
+      "max": 1136,
+      "required": true,
+      "about": "Width it was designed for"
+    },
+    "height": {
+      "type": "number",
+      "min": 40,
+      "max": 640,
+      "required": true,
+      "about": "Height it was designed for"
+    }
+  },
+  "outputs": {
+    "html": "The drawing, isolated from the presentation. CSS animations play; scripts never run.",
+    "pdf": "The drawing, still.",
+    "pptx": "A picture with alternative text."
+  },
+  "body": {
+    "type": "draw",
+    "block": "embed"
+  },
+  "example": {
+    "format": "svg",
+    "markup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 240\"><path d=\"M20 200 Q150 20 300 120 T580 60\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"580\" cy=\"60\" r=\"16\" fill=\"var(--text)\"/><text x=\"20\" y=\"40\" font-size=\"24\" fill=\"var(--text)\">Free drawing</text></svg>",
+    "alt": "A line that rises, falls and rises again",
+    "width": 600,
+    "height": 240
+  }
+}

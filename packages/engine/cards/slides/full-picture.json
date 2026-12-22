@@ -1,0 +1,199 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "slide",
+  "id": "full-picture",
+  "version": "1.0.0",
+  "name": "Full picture",
+  "purpose": "One picture on the whole page, with a few words over it.",
+  "avoid": "using it with more than two sentences: use photo.",
+  "rules": ["Use a picture of at least 1920 x 1080 pixels."],
+  "props": {
+    "title": {
+      "type": "text",
+      "max": 70,
+      "required": true
+    },
+    "text": {
+      "type": "text",
+      "max": 180
+    },
+    "image": {
+      "type": "component",
+      "of": "picture-fill",
+      "required": true
+    }
+  },
+  "options": {
+    "position": {
+      "type": "choice",
+      "of": ["left", "right", "bottom"],
+      "default": "left",
+      "about": "Where the words go. Choose the side where the picture has less to show"
+    }
+  },
+  "body": {
+    "type": "layers",
+    "children": [
+      {
+        "type": "use",
+        "card": "picture-fill",
+        "with": "$image"
+      },
+      {
+        "type": "stack",
+        "if": {
+          "eq": ["$style.position", "left"]
+        },
+        "valign": "bottom",
+        "pad": [56, 640, 56, 56],
+        "children": [
+          {
+            "type": "box",
+            "box": {
+              "fill": "background",
+              "opacity": 0.88,
+              "corners": "brand",
+              "pad": [32, 36, 32, 36]
+            },
+            "child": {
+              "type": "stack",
+              "children": [
+                {
+                  "type": "text",
+                  "role": "title",
+                  "paragraphs": [
+                    {
+                      "text": "$title",
+                      "size": "title",
+                      "weight": 600,
+                      "font": "heading",
+                      "lineHeight": 1.14
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "before": 12,
+                  "paragraphs": [
+                    {
+                      "text": "$text",
+                      "size": "body+2",
+                      "color": "muted",
+                      "lineHeight": 1.4
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "stack",
+        "if": {
+          "eq": ["$style.position", "right"]
+        },
+        "valign": "bottom",
+        "pad": [56, 56, 56, 640],
+        "children": [
+          {
+            "type": "box",
+            "box": {
+              "fill": "background",
+              "opacity": 0.88,
+              "corners": "brand",
+              "pad": [32, 36, 32, 36]
+            },
+            "child": {
+              "type": "stack",
+              "children": [
+                {
+                  "type": "text",
+                  "role": "title",
+                  "paragraphs": [
+                    {
+                      "text": "$title",
+                      "size": "title",
+                      "weight": 600,
+                      "font": "heading",
+                      "lineHeight": 1.14
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "before": 12,
+                  "paragraphs": [
+                    {
+                      "text": "$text",
+                      "size": "body+2",
+                      "color": "muted",
+                      "lineHeight": 1.4
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "stack",
+        "if": {
+          "eq": ["$style.position", "bottom"]
+        },
+        "valign": "bottom",
+        "pad": [56, 56, 56, 56],
+        "children": [
+          {
+            "type": "box",
+            "box": {
+              "fill": "background",
+              "opacity": 0.88,
+              "corners": "brand",
+              "pad": [32, 36, 32, 36]
+            },
+            "child": {
+              "type": "stack",
+              "children": [
+                {
+                  "type": "text",
+                  "role": "title",
+                  "paragraphs": [
+                    {
+                      "text": "$title",
+                      "size": "title",
+                      "weight": 600,
+                      "font": "heading",
+                      "lineHeight": 1.14
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "before": 12,
+                  "paragraphs": [
+                    {
+                      "text": "$text",
+                      "size": "body+2",
+                      "color": "muted",
+                      "lineHeight": 1.4
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "example": {
+    "title": "Dinner outside, every night",
+    "image": {
+      "file": "example.png",
+      "alt": "Paper lamp lit at night"
+    }
+  }
+}

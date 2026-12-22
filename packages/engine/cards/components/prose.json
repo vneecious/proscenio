@@ -1,0 +1,79 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "prose",
+  "version": "1.0.0",
+  "name": "Prose",
+  "purpose": "Free text: a big number, a heading, a paragraph and bullets, all optional.",
+  "avoid": "using it for things that have a shape, such as steps or comparisons.",
+  "props": {
+    "figure": {
+      "type": "text",
+      "max": 8,
+      "about": "Shown large, above the heading"
+    },
+    "heading": {
+      "type": "text",
+      "max": 60
+    },
+    "text": {
+      "type": "text",
+      "max": 400
+    },
+    "bullets": {
+      "type": "list",
+      "of": {
+        "type": "text",
+        "max": 140
+      },
+      "min": 1,
+      "max": 6,
+      "about": "Short sentences"
+    }
+  },
+  "outputs": {
+    "html": "Text.",
+    "pdf": "Text.",
+    "pptx": "Editable text."
+  },
+  "body": {
+    "type": "text",
+    "paragraphs": [
+      {
+        "text": "$figure",
+        "size": 64,
+        "weight": 600,
+        "color": "accentText",
+        "font": "heading",
+        "lineHeight": 1.1,
+        "gap": 8
+      },
+      {
+        "text": "$heading",
+        "size": "body+3",
+        "weight": 600,
+        "lineHeight": 1.25,
+        "gap": 10
+      },
+      {
+        "text": "$text",
+        "color": "muted",
+        "lineHeight": 1.4,
+        "gap": 10
+      },
+      {
+        "each": "$bullets",
+        "text": "$item",
+        "color": "muted",
+        "bullet": true,
+        "gap": 8
+      }
+    ]
+  },
+  "example": {
+    "figure": "55%",
+    "heading": "comes from the site",
+    "text": "That is why the night photos are the most important piece."
+  }
+}

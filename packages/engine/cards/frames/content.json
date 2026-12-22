@@ -1,0 +1,37 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "frame",
+  "id": "content",
+  "version": "1.0.0",
+  "name": "Content",
+  "purpose": "Title on top, content in the middle and footer at the bottom.",
+  "options": {
+    "position": {
+      "type": "choice",
+      "of": ["top", "middle"],
+      "default": "middle",
+      "about": "Content right under the title or closer to the middle of the page"
+    }
+  },
+  "header": {
+    "x": 72,
+    "y": 48,
+    "w": 1136,
+    "h": 40,
+    "card": "header",
+    "props": ["title", "lead"]
+  },
+  "body": {
+    "gapAbove": 30,
+    "bottom": 636
+  },
+  "footer": {
+    "x": 72,
+    "y": 663,
+    "w": 1136,
+    "h": 36,
+    "card": "footer",
+    "props": ["source"]
+  }
+}

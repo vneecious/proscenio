@@ -1,0 +1,42 @@
+{
+  "name": "proscenio",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "generate": "npm run generate -w @proscenio/engine",
+    "build": "npm run generate && tsc -b && npm run schema -w @proscenio/engine",
+    "typecheck": "npm run build && tsc -p tsconfig.test.json",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:visual": "vitest run --config vitest.visual.config.ts",
+    "test:package": "node scripts/test-package.mjs",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "bundle": "node scripts/bundle.mjs",
+    "slides": "node packages/cli/dist/main.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@types/pngjs": "^6.0.5",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "image-size": "^2.0.3"
+  }
+}

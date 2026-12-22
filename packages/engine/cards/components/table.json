@@ -1,0 +1,101 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "table",
+  "version": "1.0.0",
+  "name": "Table",
+  "purpose": "Exact lookup in rows and columns, with optional groups of rows.",
+  "avoid": "using it for a hierarchy (tree) or for a sequence (flow).",
+  "rules": [
+    "A row with a single cell becomes the title of a group.",
+    "Highlight at most one row, the one the slide is about."
+  ],
+  "props": {
+    "columns": {
+      "type": "list",
+      "of": {
+        "type": "text",
+        "max": 40
+      },
+      "min": 2,
+      "max": 8,
+      "required": true
+    },
+    "rows": {
+      "type": "list",
+      "of": {
+        "type": "list",
+        "of": {
+          "type": "text",
+          "max": 130
+        },
+        "min": 1,
+        "max": 8
+      },
+      "min": 1,
+      "max": 18,
+      "required": true
+    },
+    "widths": {
+      "type": "list",
+      "of": {
+        "type": "number",
+        "min": 0.1
+      },
+      "min": 2,
+      "max": 8,
+      "about": "Share of the width each column takes"
+    },
+    "highlight": {
+      "type": "integer",
+      "min": 1,
+      "about": "Row to highlight, counting from 1"
+    }
+  },
+  "options": {
+    "header": {
+      "type": "choice",
+      "of": ["dark", "accent", "line", "none"],
+      "default": "dark",
+      "about": "Band behind the column names"
+    },
+    "rules": {
+      "type": "choice",
+      "of": ["lines", "zebra", "grid", "none"],
+      "default": "lines",
+      "about": "What separates the rows"
+    },
+    "density": {
+      "type": "choice",
+      "of": ["compact", "normal", "relaxed"],
+      "default": "normal",
+      "about": "Height of the rows"
+    },
+    "firstColumn": {
+      "type": "choice",
+      "of": ["strong", "normal"],
+      "default": "strong",
+      "about": "Weight of the first column"
+    }
+  },
+  "outputs": {
+    "html": "A real table.",
+    "pdf": "A real table.",
+    "pptx": "A native table, editable cell by cell."
+  },
+  "body": {
+    "type": "draw",
+    "block": "table"
+  },
+  "example": {
+    "columns": ["Model", "Where it goes", "Price"],
+    "widths": [1, 2, 1],
+    "highlight": 2,
+    "rows": [
+      ["Moon", "Hanging over the table", "$29"],
+      ["Shell", "On the wall, by the door", "$37"],
+      ["Balloon", "On the floor, among the plants", "$49"]
+    ]
+  }
+}

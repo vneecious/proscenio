@@ -1,0 +1,103 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "logo-grid",
+  "version": "1.0.0",
+  "name": "Logo grid",
+  "purpose": "Logos of customers or partners, with the same visual weight.",
+  "rules": ["Only use logos you have permission to show."],
+  "props": {
+    "items": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "name": {
+            "type": "text",
+            "max": 40,
+            "about": "Read aloud in place of the logo",
+            "required": true
+          },
+          "file": {
+            "type": "image",
+            "required": true,
+            "about": "With a transparent background, in the version that suits the theme"
+          }
+        }
+      },
+      "min": 2,
+      "max": 20,
+      "required": true
+    }
+  },
+  "options": {
+    "shape": {
+      "type": "choice",
+      "of": ["outline", "filled", "open"],
+      "default": "outline",
+      "about": "How boxes look"
+    },
+    "corners": {
+      "type": "choice",
+      "of": ["brand", "square", "soft", "round"],
+      "default": "brand",
+      "about": "Corners of the boxes. \"brand\" uses the size the brand defines"
+    }
+  },
+  "outputs": {
+    "html": "Logos that enter in order.",
+    "pdf": "All logos.",
+    "pptx": "Pictures with alternative text."
+  },
+  "body": {
+    "type": "grid",
+    "gap": 20,
+    "minWidth": 170,
+    "maxColumns": 5,
+    "children": {
+      "each": "$items",
+      "node": {
+        "type": "box",
+        "target": "$item",
+        "grow": 50,
+        "box": {
+          "shape": "$style.shape",
+          "corners": "$style.corners",
+          "pad": [12, 16, 12, 16]
+        },
+        "child": {
+          "type": "draw",
+          "block": "picture",
+          "settings": {
+            "from": "item",
+            "height": 66,
+            "fit": "whole",
+            "even": true,
+            "grows": 110
+          }
+        }
+      }
+    }
+  },
+  "example": {
+    "items": [
+      {
+        "name": "Partner one",
+        "file": "example.png"
+      },
+      {
+        "name": "Partner two",
+        "file": "example.png"
+      },
+      {
+        "name": "Partner three",
+        "file": "example.png"
+      },
+      {
+        "name": "Partner four",
+        "file": "example.png"
+      }
+    ]
+  }
+}

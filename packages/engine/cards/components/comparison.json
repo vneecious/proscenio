@@ -1,0 +1,176 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "comparison",
+  "version": "1.0.0",
+  "name": "Comparison",
+  "purpose": "Two sides: before and after, or option A and option B.",
+  "avoid": "using it for more than two options: use table.",
+  "props": {
+    "left": {
+      "type": "object",
+      "fields": {
+        "title": {
+          "type": "text",
+          "max": 50,
+          "required": true
+        },
+        "text": {
+          "type": "text",
+          "max": 200
+        },
+        "bullets": {
+          "type": "list",
+          "of": {
+            "type": "text",
+            "max": 140
+          },
+          "min": 1,
+          "max": 6,
+          "about": "Short sentences"
+        }
+      },
+      "required": true
+    },
+    "right": {
+      "type": "object",
+      "fields": {
+        "title": {
+          "type": "text",
+          "max": 50,
+          "required": true
+        },
+        "text": {
+          "type": "text",
+          "max": 200
+        },
+        "bullets": {
+          "type": "list",
+          "of": {
+            "type": "text",
+            "max": 140
+          },
+          "min": 1,
+          "max": 6,
+          "about": "Short sentences"
+        }
+      },
+      "required": true
+    }
+  },
+  "options": {
+    "shape": {
+      "type": "choice",
+      "of": ["filled", "outline", "bar", "open"],
+      "default": "filled",
+      "about": "How boxes look"
+    },
+    "corners": {
+      "type": "choice",
+      "of": ["brand", "square", "soft", "round"],
+      "default": "brand",
+      "about": "Corners of the boxes. \"brand\" uses the size the brand defines"
+    },
+    "connector": {
+      "type": "choice",
+      "of": ["arrow", "none"],
+      "default": "arrow",
+      "about": "Between the two sides"
+    }
+  },
+  "outputs": {
+    "html": "The right side shows up on a click.",
+    "pdf": "Both sides.",
+    "pptx": "Editable shapes and text."
+  },
+  "body": {
+    "type": "row",
+    "gap": 88,
+    "reveal": true,
+    "connect": "$style.connector",
+    "children": [
+      {
+        "type": "text",
+        "target": "$left",
+        "grow": 60,
+        "box": {
+          "shape": "$style.shape",
+          "corners": "$style.corners",
+          "pad": 28,
+          "minHeight": 200
+        },
+        "paragraphs": [
+          {
+            "text": "$left.title",
+            "size": "body+8",
+            "weight": 600,
+            "lineHeight": 1.2,
+            "gap": 16
+          },
+          {
+            "text": "$left.text",
+            "size": "body+1",
+            "color": "muted",
+            "lineHeight": 1.4,
+            "gap": 10
+          },
+          {
+            "each": "$left.bullets",
+            "text": "$item",
+            "size": "body+1",
+            "color": "muted",
+            "bullet": true,
+            "gap": 8
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "target": "$right",
+        "grow": 60,
+        "box": {
+          "shape": "$style.shape",
+          "corners": "$style.corners",
+          "highlight": true,
+          "pad": 28,
+          "minHeight": 200
+        },
+        "paragraphs": [
+          {
+            "text": "$right.title",
+            "size": "body+8",
+            "weight": 600,
+            "lineHeight": 1.2,
+            "gap": 16
+          },
+          {
+            "text": "$right.text",
+            "size": "body+1",
+            "color": "muted",
+            "lineHeight": 1.4,
+            "gap": 10
+          },
+          {
+            "each": "$right.bullets",
+            "text": "$item",
+            "size": "body+1",
+            "color": "muted",
+            "bullet": true,
+            "gap": 8
+          }
+        ]
+      }
+    ]
+  },
+  "example": {
+    "left": {
+      "title": "Today",
+      "bullets": ["Three approvals", "Changes by email"]
+    },
+    "right": {
+      "title": "Proposed",
+      "bullets": ["One approval", "Changes on the piece itself"]
+    }
+  }
+}

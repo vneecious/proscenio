@@ -1,0 +1,136 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "slide",
+  "id": "composition",
+  "version": "1.0.0",
+  "name": "Composition",
+  "purpose": "One to four areas, each with any components. The way out when no other slide fits.",
+  "props": {
+    "title": {
+      "type": "text",
+      "max": 90,
+      "required": true
+    },
+    "lead": {
+      "type": "text",
+      "max": 160
+    },
+    "areas": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "width": {
+            "type": "number",
+            "min": 0.5,
+            "max": 4,
+            "about": "Share of the width, compared to the other areas"
+          },
+          "blocks": {
+            "type": "list",
+            "of": {
+              "type": "component",
+              "of": "any"
+            },
+            "min": 1,
+            "max": 4,
+            "required": true
+          }
+        }
+      },
+      "min": 1,
+      "max": 4,
+      "required": true
+    },
+    "note": {
+      "type": "text",
+      "max": 240,
+      "about": "Closing sentence. Start with **Term:** when it helps"
+    },
+    "source": {
+      "type": "text",
+      "max": 160,
+      "about": "Where the data comes from, only when there is a real source. Otherwise leave it out: never invent one or use it for other notes"
+    }
+  },
+  "frame": "content",
+  "body": {
+    "type": "stack",
+    "gap": 28,
+    "children": [
+      {
+        "type": "row",
+        "gap": 40,
+        "children": {
+          "each": "$areas",
+          "node": {
+            "type": "stack",
+            "gap": 20,
+            "width": {
+              "fr": {
+                "when": "$item.width",
+                "then": "$item.width",
+                "else": 1
+              }
+            },
+            "children": {
+              "each": "$item.blocks",
+              "node": {
+                "type": "use",
+                "card": "$item"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "use",
+        "card": "note",
+        "if": "$note",
+        "with": {
+          "text": "$note"
+        }
+      }
+    ]
+  },
+  "example": {
+    "title": "Where Clear Night will show up",
+    "areas": [
+      {
+        "width": 1.5,
+        "blocks": [
+          {
+            "card": "chart",
+            "type": "donut",
+            "format": "percent",
+            "labels": ["Site", "Fairs", "Partner stores"],
+            "series": [
+              {
+                "name": "Sales",
+                "values": [55, 30, 15]
+              }
+            ],
+            "details": [
+              {
+                "label": "Site",
+                "labels": ["Search", "Social", "Email"],
+                "values": [28, 17, 10]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "blocks": [
+          {
+            "card": "prose",
+            "figure": "55%",
+            "heading": "comes from the site",
+            "text": "That is why the night photos are the most important piece."
+          }
+        ]
+      }
+    ]
+  }
+}

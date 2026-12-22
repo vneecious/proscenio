@@ -1,0 +1,91 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "progress",
+  "version": "1.0.0",
+  "name": "Progress",
+  "purpose": "How much of each goal was reached.",
+  "avoid": "using it when lower is better, such as costs or complaints: use metrics.",
+  "rules": ["Above 100%, the bar is full and the number shows the real share."],
+  "props": {
+    "goals": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "label": {
+            "type": "text",
+            "max": 44,
+            "required": true
+          },
+          "actual": {
+            "type": "number",
+            "min": 0,
+            "required": true
+          },
+          "target": {
+            "type": "number",
+            "required": true
+          },
+          "note": {
+            "type": "text",
+            "max": 50,
+            "about": "What explains the number"
+          }
+        }
+      },
+      "min": 1,
+      "max": 6,
+      "about": "Type the numbers. The share is computed",
+      "required": true
+    },
+    "format": {
+      "type": "choice",
+      "of": ["number", "percent", "currency"],
+      "about": "How numbers are written. The default is number"
+    },
+    "currency": {
+      "type": "text",
+      "max": 3,
+      "about": "Currency code, such as USD. Only for the currency format"
+    }
+  },
+  "options": {
+    "shape": {
+      "type": "choice",
+      "of": ["bar", "ring"],
+      "default": "bar",
+      "about": "Bars one under the other, or rings side by side"
+    }
+  },
+  "outputs": {
+    "html": "Bars and rings that grow.",
+    "pdf": "Final figures.",
+    "pptx": "Editable shapes and text."
+  },
+  "body": {
+    "type": "draw",
+    "block": "progress"
+  },
+  "example": {
+    "goals": [
+      {
+        "label": "Lamps sold",
+        "actual": 720,
+        "target": 1000
+      },
+      {
+        "label": "Partner stores",
+        "actual": 12,
+        "target": 10,
+        "note": "two signed early"
+      },
+      {
+        "label": "Night photos",
+        "actual": 8,
+        "target": 20
+      }
+    ]
+  }
+}

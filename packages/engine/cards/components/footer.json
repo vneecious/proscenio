@@ -1,0 +1,105 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "footer",
+  "version": "1.0.0",
+  "name": "Footer",
+  "purpose": "Logo, fixed text, source of the data and page number.",
+  "props": {
+    "source": {
+      "type": "text",
+      "max": 160,
+      "about": "Where the data comes from, only when there is a real source. Otherwise leave it out: never invent one or use it for other notes"
+    }
+  },
+  "options": {
+    "text": {
+      "type": "text",
+      "max": 60,
+      "default": "",
+      "about": "Fixed text, such as the classification of the document"
+    },
+    "logo": {
+      "type": "choice",
+      "of": ["left", "right", "none"],
+      "default": "left",
+      "about": "Position of the logo"
+    },
+    "pageNumber": {
+      "type": "boolean",
+      "default": true,
+      "about": "Shows the page number"
+    }
+  },
+  "outputs": {
+    "html": "Text and logo.",
+    "pdf": "Text and logo.",
+    "pptx": "Text, logo and a real slide number field."
+  },
+  "body": {
+    "type": "row",
+    "gap": 16,
+    "children": [
+      {
+        "type": "draw",
+        "block": "logo",
+        "settings": {
+          "height": 13,
+          "valign": "middle"
+        },
+        "width": 110,
+        "if": {
+          "eq": ["$style.logo", "left"]
+        }
+      },
+      {
+        "type": "text",
+        "valign": "middle",
+        "target": "$source",
+        "paragraphs": [
+          {
+            "size": 13,
+            "color": "muted",
+            "lineHeight": 1.2,
+            "text": {
+              "join": [
+                "$style.text",
+                {
+                  "when": "$source",
+                  "then": {
+                    "join": ["$label.source", "$source"],
+                    "with": ": "
+                  }
+                }
+              ],
+              "with": "  |  "
+            }
+          }
+        ]
+      },
+      {
+        "type": "draw",
+        "block": "pageNumber",
+        "width": 50,
+        "if": "$style.pageNumber"
+      },
+      {
+        "type": "draw",
+        "block": "logo",
+        "settings": {
+          "height": 13,
+          "valign": "middle",
+          "align": "right"
+        },
+        "width": 110,
+        "if": {
+          "eq": ["$style.logo", "right"]
+        }
+      }
+    ]
+  },
+  "example": {
+    "source": "internal survey, March"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "slide",
+  "id": "section",
+  "version": "1.0.0",
+  "name": "Section",
+  "purpose": "Opens a part of the presentation.",
+  "props": {
+    "ordinal": {
+      "type": "text",
+      "max": 4
+    },
+    "title": {
+      "type": "text",
+      "max": 60,
+      "required": true
+    },
+    "lead": {
+      "type": "text",
+      "max": 140
+    }
+  },
+  "options": {
+    "position": {
+      "type": "choice",
+      "of": ["top", "middle", "bottom"],
+      "default": "middle",
+      "about": "Height of the text on the page"
+    },
+    "background": {
+      "type": "choice",
+      "of": ["art", "plain", "accent"],
+      "default": "art",
+      "about": "Behind the text: the brand artwork, no artwork, or the accent color"
+    }
+  },
+  "background": {
+    "match": "$style.background",
+    "cases": {
+      "accent": "accent",
+      "plain": "coverPlain"
+    },
+    "else": "section"
+  },
+  "body": {
+    "type": "layers",
+    "children": [
+      {
+        "type": "stack",
+        "valign": "$style.position",
+        "pad": [150, 390, 110, 72],
+        "children": [
+          {
+            "type": "text",
+            "pad": [0, 0, 14, 0],
+            "paragraphs": [
+              {
+                "text": "$ordinal",
+                "size": 30,
+                "weight": 600,
+                "color": "muted"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "role": "title",
+            "paragraphs": [
+              {
+                "text": "$title",
+                "size": "section",
+                "weight": 600,
+                "font": "heading",
+                "lineHeight": 1.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "before": 22,
+            "pad": [0, 100, 0, 0],
+            "paragraphs": [
+              {
+                "text": "$lead",
+                "size": 23,
+                "color": "muted"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "example": {
+    "ordinal": "1",
+    "title": "The idea",
+    "lead": "Why light, and why paper"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "pirilume",
+  "name": "Pirilume",
+  "brand": "pirilume",
+  "styles": {
+    "table": {
+      "header": "line",
+      "rules": "zebra"
+    }
+  },
+  "limits": {
+    "slides": 20
+  },
+  "locked": ["brand"],
+  "guidelines": ["Say one thing per slide.", "Fill in the source only when the data has a real one."]
+}

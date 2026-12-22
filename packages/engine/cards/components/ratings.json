@@ -1,0 +1,128 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "ratings",
+  "version": "1.0.0",
+  "name": "Ratings",
+  "purpose": "Judges several rows by the same criteria, or shows the status of each one.",
+  "avoid": "using it for plain text or numbers: use table.",
+  "rules": [
+    "Use one scale per table: yes, partial and no; good, attention and problem; or 0 to 4.",
+    "For a status, say in the text what is happening."
+  ],
+  "props": {
+    "columns": {
+      "type": "list",
+      "of": {
+        "type": "text",
+        "max": 26
+      },
+      "min": 1,
+      "max": 6,
+      "about": "Criteria, or the alternatives being compared",
+      "required": true
+    },
+    "rows": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "label": {
+            "type": "text",
+            "max": 44,
+            "required": true
+          },
+          "cells": {
+            "type": "list",
+            "of": {
+              "type": "object",
+              "fields": {
+                "rating": {
+                  "type": "choice",
+                  "of": ["yes", "partial", "no", "good", "attention", "problem", "0", "1", "2", "3", "4"],
+                  "required": true
+                },
+                "text": {
+                  "type": "text",
+                  "max": 44,
+                  "about": "Replaces the word beside the mark"
+                }
+              }
+            },
+            "min": 1,
+            "max": 6,
+            "about": "One per column",
+            "required": true
+          }
+        }
+      },
+      "min": 1,
+      "max": 9,
+      "required": true
+    },
+    "highlight": {
+      "type": "integer",
+      "min": 1,
+      "about": "Column that stands out, counted from 1"
+    }
+  },
+  "outputs": {
+    "html": "Rows that enter in order.",
+    "pdf": "All rows.",
+    "pptx": "Marks as editable shapes, and text. It is not a native table."
+  },
+  "body": {
+    "type": "draw",
+    "block": "ratings"
+  },
+  "example": {
+    "columns": ["Paper", "Plastic", "Glass"],
+    "highlight": 1,
+    "rows": [
+      {
+        "label": "Fits in the mail",
+        "cells": [
+          {
+            "rating": "yes"
+          },
+          {
+            "rating": "yes"
+          },
+          {
+            "rating": "no"
+          }
+        ]
+      },
+      {
+        "label": "Survives rain",
+        "cells": [
+          {
+            "rating": "partial",
+            "text": "With wax"
+          },
+          {
+            "rating": "yes"
+          },
+          {
+            "rating": "yes"
+          }
+        ]
+      },
+      {
+        "label": "Warm light",
+        "cells": [
+          {
+            "rating": "yes"
+          },
+          {
+            "rating": "no"
+          },
+          {
+            "rating": "partial"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "slide",
+  "id": "photo",
+  "version": "1.0.0",
+  "name": "Photo",
+  "purpose": "A picture that takes part of the page, beside a few words.",
+  "props": {
+    "title": {
+      "type": "text",
+      "max": 90,
+      "required": true
+    },
+    "text": {
+      "type": "text",
+      "max": 300
+    },
+    "bullets": {
+      "type": "list",
+      "of": {
+        "type": "text",
+        "max": 140
+      },
+      "min": 1,
+      "max": 6,
+      "about": "Short sentences"
+    },
+    "image": {
+      "type": "component",
+      "of": "image",
+      "required": true
+    },
+    "source": {
+      "type": "text",
+      "max": 160,
+      "about": "Where the data comes from, only when there is a real source. Otherwise leave it out: never invent one or use it for other notes"
+    }
+  },
+  "options": {
+    "width": {
+      "type": "choice",
+      "of": ["third", "half", "two-thirds"],
+      "default": "half",
+      "about": "How much of the page the picture takes"
+    },
+    "side": {
+      "type": "choice",
+      "of": ["right", "left"],
+      "default": "right",
+      "about": "Side of the picture"
+    }
+  },
+  "body": {
+    "type": "row",
+    "reverse": {
+      "eq": ["$style.side", "left"]
+    },
+    "children": [
+      {
+        "type": "layers",
+        "children": [
+          {
+            "type": "stack",
+            "valign": "middle",
+            "pad": [52, 56, 90, 72],
+            "children": [
+              {
+                "type": "text",
+                "role": "title",
+                "paragraphs": [
+                  {
+                    "text": "$title",
+                    "size": 40,
+                    "weight": 600,
+                    "font": "heading",
+                    "lineHeight": 1.14
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "before": 24,
+                "paragraphs": [
+                  {
+                    "text": "$text",
+                    "size": "body+2",
+                    "color": "muted",
+                    "lineHeight": 1.4,
+                    "gap": 10
+                  },
+                  {
+                    "each": "$bullets",
+                    "text": "$item",
+                    "size": "body+2",
+                    "color": "muted",
+                    "bullet": true,
+                    "gap": 8
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "stack",
+            "valign": "bottom",
+            "pad": [0, 56, 21, 72],
+            "children": [
+              {
+                "type": "use",
+                "card": "footer",
+                "pad": [9, 0, 9, 0],
+                "with": {
+                  "source": "$source"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "use",
+        "card": "picture-fill",
+        "with": "$image",
+        "width": {
+          "match": "$style.width",
+          "cases": {
+            "third": 427,
+            "two-thirds": 760
+          },
+          "else": 610
+        }
+      }
+    ]
+  },
+  "example": {
+    "title": "It looks like the sky at home",
+    "text": "Every model was drawn to be seen from below.",
+    "image": {
+      "file": "example.png",
+      "alt": "Paper lamp lit at night",
+      "caption": "Pilot batch, photographed without retouching"
+    }
+  }
+}

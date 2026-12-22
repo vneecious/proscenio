@@ -1,0 +1,32 @@
+{
+  "name": "@proscenio/engine",
+  "version": "0.3.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Turns a deck described with cards into HTML, PDF and editable PowerPoint. Pure TypeScript, no Node APIs.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "licenses",
+    "NOTICE"
+  ],
+  "scripts": {
+    "prepack": "node ../../scripts/copy-license.mjs",
+    "generate": "node scripts/generate.mjs",
+    "schema": "node scripts/schema.mjs"
+  },
+  "dependencies": {
+    "jszip": "^3.10.2",
+    "pptxgenjs": "^4.0.1",
+    "qrcode-generator": "^2.0.4",
+    "reveal.js": "^6.0.2",
+    "zod": "^4.6.7"
+  }
+}

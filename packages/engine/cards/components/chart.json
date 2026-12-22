@@ -1,0 +1,156 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "chart",
+  "version": "1.0.0",
+  "name": "Chart",
+  "purpose": "Compares values or shows how they evolve.",
+  "avoid": "using pie or donut to compare close values: use bar.",
+  "rules": [
+    "bar for comparing names, column for a few periods, line for a trend, pie or donut for parts of a whole.",
+    "area shows how a total and its parts change over time, with at least three periods in order.",
+    "Add details only when the audience may ask what is behind a number."
+  ],
+  "props": {
+    "type": {
+      "type": "choice",
+      "of": ["bar", "column", "line", "area", "pie", "donut"],
+      "about": "bar when omitted"
+    },
+    "stack": {
+      "type": "choice",
+      "of": ["none", "stacked", "percent"],
+      "about": "How series share a label: side by side, summed, or as parts of 100%. Only for bar, column and area"
+    },
+    "title": {
+      "type": "text",
+      "max": 90,
+      "about": "Describes the chart to people who cannot see it"
+    },
+    "labels": {
+      "type": "list",
+      "of": {
+        "type": "text",
+        "max": 28
+      },
+      "min": 2,
+      "max": 16,
+      "required": true
+    },
+    "series": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "name": {
+            "type": "text",
+            "max": 30,
+            "required": true
+          },
+          "values": {
+            "type": "list",
+            "of": {
+              "type": "number"
+            },
+            "min": 2,
+            "max": 16,
+            "required": true
+          }
+        }
+      },
+      "min": 1,
+      "max": 5,
+      "required": true
+    },
+    "format": {
+      "type": "choice",
+      "of": ["number", "percent", "currency"],
+      "about": "percent takes 12 for 12%"
+    },
+    "currency": {
+      "type": "text",
+      "max": 3,
+      "about": "ISO code, such as USD or BRL"
+    },
+    "highlight": {
+      "type": "integer",
+      "min": 1,
+      "about": "Label to highlight, counting from 1"
+    },
+    "details": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "label": {
+            "type": "text",
+            "max": 28,
+            "about": "Label of the chart this opens from",
+            "required": true
+          },
+          "type": {
+            "type": "choice",
+            "of": ["bar", "column", "line", "pie", "donut"]
+          },
+          "labels": {
+            "type": "list",
+            "of": {
+              "type": "text",
+              "max": 28
+            },
+            "min": 2,
+            "max": 12,
+            "required": true
+          },
+          "values": {
+            "type": "list",
+            "of": {
+              "type": "number"
+            },
+            "min": 2,
+            "max": 12,
+            "required": true
+          }
+        }
+      },
+      "min": 1,
+      "max": 16,
+      "about": "What a label opens when clicked (drill down)"
+    }
+  },
+  "options": {
+    "drillDown": {
+      "type": "boolean",
+      "default": true,
+      "about": "Lets people open the details in HTML"
+    }
+  },
+  "outputs": {
+    "html": "Animated chart. A label with details opens in place when clicked, with a way back.",
+    "pdf": "The main level, still.",
+    "pptx": "A native chart of the main level, with its data sheet."
+  },
+  "body": {
+    "type": "draw",
+    "block": "chart"
+  },
+  "example": {
+    "type": "donut",
+    "format": "percent",
+    "labels": ["Site", "Fairs", "Partner stores"],
+    "series": [
+      {
+        "name": "Sales",
+        "values": [55, 30, 15]
+      }
+    ],
+    "details": [
+      {
+        "label": "Site",
+        "labels": ["Search", "Social", "Email"],
+        "values": [28, 17, 10]
+      }
+    ]
+  }
+}

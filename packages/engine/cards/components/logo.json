@@ -1,0 +1,20 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "logo",
+  "version": "1.0.0",
+  "name": "Logo",
+  "purpose": "The brand logo, in the version that suits the background.",
+  "props": {},
+  "outputs": {
+    "html": "Vector drawing.",
+    "pdf": "Vector drawing.",
+    "pptx": "High-resolution picture."
+  },
+  "body": {
+    "type": "draw",
+    "block": "logo"
+  },
+  "example": {}
+}

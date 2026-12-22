@@ -1,0 +1,12 @@
+node_modules/
+dist/
+bundle/
+packages/*/LICENSE
+packages/*/NOTICE
+.cache/
+*.tsbuildinfo
+packages/engine/src/generated/
+out/
+.versions/
+test-results/
+.env*

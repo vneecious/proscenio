@@ -1,0 +1,162 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "schedule",
+  "version": "1.1.0",
+  "name": "Schedule",
+  "purpose": "What happens when, as bars over periods. With progress, status and today, it is a status report.",
+  "props": {
+    "periods": {
+      "type": "list",
+      "of": {
+        "type": "text",
+        "max": 14
+      },
+      "min": 2,
+      "max": 16,
+      "about": "Columns, such as weeks or months",
+      "required": true
+    },
+    "tracks": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "name": {
+            "type": "text",
+            "max": 34,
+            "required": true
+          },
+          "text": {
+            "type": "text",
+            "max": 40,
+            "about": "Written on the bar"
+          },
+          "start": {
+            "type": "integer",
+            "min": 1,
+            "required": true
+          },
+          "end": {
+            "type": "integer",
+            "min": 1,
+            "required": true
+          },
+          "highlight": {
+            "type": "boolean"
+          },
+          "progress": {
+            "type": "integer",
+            "min": 0,
+            "max": 100,
+            "about": "Percent done"
+          },
+          "status": {
+            "type": "choice",
+            "of": ["done", "on-track", "at-risk", "late"]
+          }
+        }
+      },
+      "min": 1,
+      "max": 12,
+      "about": "start and end count periods from 1",
+      "required": true
+    },
+    "phases": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "name": {
+            "type": "text",
+            "max": 30,
+            "required": true
+          },
+          "start": {
+            "type": "integer",
+            "min": 1,
+            "required": true
+          },
+          "end": {
+            "type": "integer",
+            "min": 1,
+            "required": true
+          }
+        }
+      },
+      "min": 1,
+      "max": 6,
+      "about": "Groups of periods, above them"
+    },
+    "milestones": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "label": {
+            "type": "text",
+            "max": 30,
+            "required": true
+          },
+          "period": {
+            "type": "integer",
+            "min": 1,
+            "required": true
+          }
+        }
+      },
+      "min": 1,
+      "max": 6,
+      "about": "Dates that matter, each in the middle of its period"
+    },
+    "today": {
+      "type": "number",
+      "min": 1,
+      "about": "1 is the start of the first period, and 2.5 the middle of the second"
+    }
+  },
+  "options": {
+    "corners": {
+      "type": "choice",
+      "of": ["brand", "square", "soft", "round"],
+      "default": "brand",
+      "about": "Corners of the boxes. \"brand\" uses the size the brand defines"
+    }
+  },
+  "outputs": {
+    "html": "Bars grow in order.",
+    "pdf": "All bars.",
+    "pptx": "Editable shapes and text."
+  },
+  "body": {
+    "type": "draw",
+    "block": "schedule"
+  },
+  "example": {
+    "periods": ["Feb", "Mar", "Apr", "May", "Jun"],
+    "tracks": [
+      {
+        "name": "Pilot batch",
+        "text": "200 pieces",
+        "start": 1,
+        "end": 2
+      },
+      {
+        "name": "Photos and site",
+        "start": 2,
+        "end": 3
+      },
+      {
+        "name": "Launch",
+        "start": 5,
+        "end": 5,
+        "highlight": true
+      }
+    ]
+  },
+  "rules": [
+    "For a status report, fill in progress and status in every track, and today.",
+    "Positions count periods from 1."
+  ]
+}

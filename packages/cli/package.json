@@ -1,0 +1,29 @@
+{
+  "name": "@proscenio/cli",
+  "version": "0.3.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Command line and Node.js platform (files, headless Chrome) for the engine.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "proscenio": "./dist/main.js"
+  },
+  "files": [
+    "dist",
+    "NOTICE"
+  ],
+  "scripts": {
+    "prepack": "node ../../scripts/copy-license.mjs"
+  },
+  "dependencies": {
+    "@proscenio/engine": "0.3.0",
+    "pngjs": "^7.0.0",
+    "svgpath": "^2.7.3"
+  }
+}

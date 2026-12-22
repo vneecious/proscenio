@@ -1,0 +1,146 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "matrix",
+  "version": "1.0.0",
+  "name": "Matrix",
+  "purpose": "Four quadrants, with lists or with points on two axes.",
+  "rules": ["Lists or points, never both."],
+  "props": {
+    "quadrants": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "title": {
+            "type": "text",
+            "max": 40,
+            "required": true
+          },
+          "bullets": {
+            "type": "list",
+            "of": {
+              "type": "text",
+              "max": 80
+            },
+            "min": 1,
+            "max": 5,
+            "about": "Short sentences"
+          },
+          "highlight": {
+            "type": "boolean",
+            "about": "At most one"
+          }
+        }
+      },
+      "min": 4,
+      "max": 4,
+      "about": "Top left, top right, bottom left, bottom right",
+      "required": true
+    },
+    "xAxis": {
+      "type": "object",
+      "fields": {
+        "low": {
+          "type": "text",
+          "max": 24,
+          "required": true
+        },
+        "high": {
+          "type": "text",
+          "max": 24,
+          "required": true
+        }
+      },
+      "about": "What grows from left to right"
+    },
+    "yAxis": {
+      "type": "object",
+      "fields": {
+        "low": {
+          "type": "text",
+          "max": 24,
+          "required": true
+        },
+        "high": {
+          "type": "text",
+          "max": 24,
+          "required": true
+        }
+      },
+      "about": "What grows from the bottom up"
+    },
+    "points": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "label": {
+            "type": "text",
+            "max": 30,
+            "required": true
+          },
+          "x": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "required": true
+          },
+          "y": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "required": true
+          }
+        }
+      },
+      "min": 1,
+      "max": 12,
+      "about": "Needs both axes. 0 is the low end and 1 the high end"
+    }
+  },
+  "options": {
+    "shape": {
+      "type": "choice",
+      "of": ["filled", "outline", "bar", "open"],
+      "default": "filled",
+      "about": "How boxes look"
+    },
+    "corners": {
+      "type": "choice",
+      "of": ["brand", "square", "soft", "round"],
+      "default": "brand",
+      "about": "Corners of the boxes. \"brand\" uses the size the brand defines"
+    }
+  },
+  "outputs": {
+    "html": "Quadrants, then points, in order.",
+    "pdf": "Everything.",
+    "pptx": "Editable shapes and text."
+  },
+  "body": {
+    "type": "draw",
+    "block": "matrix"
+  },
+  "example": {
+    "quadrants": [
+      {
+        "title": "Strengths",
+        "bullets": ["Natural material", "Ships flat"]
+      },
+      {
+        "title": "Weaknesses",
+        "bullets": ["One supplier of paper"]
+      },
+      {
+        "title": "Opportunities",
+        "bullets": ["Small balconies", "Night fairs"]
+      },
+      {
+        "title": "Threats",
+        "bullets": ["A rainy summer"]
+      }
+    ]
+  }
+}

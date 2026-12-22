@@ -1,0 +1,132 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "picture-columns",
+  "version": "1.0.0",
+  "name": "Picture columns",
+  "purpose": "Ideas of the same level, each with a picture.",
+  "props": {
+    "items": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "file": {
+            "type": "image",
+            "required": true
+          },
+          "alt": {
+            "type": "text",
+            "max": 200,
+            "about": "Describes the picture to people who cannot see it",
+            "required": true
+          },
+          "focus": {
+            "type": "object",
+            "fields": {
+              "x": {
+                "type": "number",
+                "min": 0,
+                "max": 1,
+                "required": true
+              },
+              "y": {
+                "type": "number",
+                "min": 0,
+                "max": 1,
+                "required": true
+              }
+            },
+            "about": "Point that must stay visible when cropping. 0,0 is the top left corner"
+          },
+          "title": {
+            "type": "text",
+            "max": 50,
+            "required": true
+          },
+          "text": {
+            "type": "text",
+            "max": 160
+          }
+        }
+      },
+      "min": 2,
+      "max": 4,
+      "required": true
+    }
+  },
+  "outputs": {
+    "html": "Pictures and text that enter in order.",
+    "pdf": "The same.",
+    "pptx": "Pictures with native crop, and editable text."
+  },
+  "body": {
+    "type": "row",
+    "gap": 28,
+    "alignParts": true,
+    "children": {
+      "each": "$items",
+      "node": {
+        "type": "stack",
+        "children": [
+          {
+            "type": "draw",
+            "block": "picture",
+            "settings": {
+              "from": "item",
+              "height": 230
+            }
+          },
+          {
+            "type": "text",
+            "before": 18,
+            "paragraphs": [
+              {
+                "text": "$item.title",
+                "size": "body+3",
+                "weight": 600,
+                "lineHeight": 1.2,
+                "gap": 6
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "before": 2,
+            "paragraphs": [
+              {
+                "text": "$item.text",
+                "size": "body",
+                "color": "muted",
+                "lineHeight": 1.4
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "example": {
+    "items": [
+      {
+        "file": "example.png",
+        "alt": "Paper lamp lit at night",
+        "title": "Balcony",
+        "text": "Small lamps, close to the wall"
+      },
+      {
+        "file": "example.png",
+        "alt": "Paper lamp lit at night",
+        "title": "Garden",
+        "text": "Large lamps, on poles"
+      },
+      {
+        "file": "example.png",
+        "alt": "Paper lamp lit at night",
+        "title": "Table",
+        "text": "One lamp, with a base"
+      }
+    ]
+  }
+}

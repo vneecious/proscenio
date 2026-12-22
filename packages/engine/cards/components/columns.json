@@ -1,0 +1,217 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "columns",
+  "version": "1.0.0",
+  "name": "Columns",
+  "purpose": "One to four columns of text, with an optional heading or big number.",
+  "props": {
+    "items": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "heading": {
+            "type": "text",
+            "max": 60
+          },
+          "figure": {
+            "type": "text",
+            "max": 8,
+            "about": "A big number in place of the heading"
+          },
+          "text": {
+            "type": "text",
+            "max": 260
+          },
+          "bullets": {
+            "type": "list",
+            "of": {
+              "type": "text",
+              "max": 140
+            },
+            "min": 1,
+            "max": 6,
+            "about": "Short sentences"
+          }
+        }
+      },
+      "min": 1,
+      "max": 4,
+      "required": true
+    },
+    "stacked": {
+      "type": "boolean",
+      "about": "Puts the columns one under the other, for narrow areas"
+    }
+  },
+  "options": {
+    "rule": {
+      "type": "boolean",
+      "default": false,
+      "about": "Thin line under each heading"
+    },
+    "divider": {
+      "type": "boolean",
+      "default": false,
+      "about": "Vertical line between the columns"
+    }
+  },
+  "outputs": {
+    "html": "Text.",
+    "pdf": "Text.",
+    "pptx": "One editable text box per part."
+  },
+  "body": {
+    "type": "stack",
+    "children": [
+      {
+        "type": "row",
+        "if": {
+          "not": "$stacked"
+        },
+        "gap": {
+          "when": "$style.divider",
+          "then": 56,
+          "else": 40
+        },
+        "divider": "$style.divider",
+        "alignParts": true,
+        "children": {
+          "each": "$items",
+          "node": {
+            "type": "stack",
+            "children": [
+              {
+                "type": "text",
+                "target": "$item",
+                "paragraphs": [
+                  {
+                    "text": "$item.figure",
+                    "size": 54,
+                    "weight": 600,
+                    "color": "accentText",
+                    "font": "heading",
+                    "lineHeight": 1.1,
+                    "gap": 6
+                  },
+                  {
+                    "text": "$item.heading",
+                    "size": "body+1",
+                    "weight": 600,
+                    "lineHeight": 1.25
+                  }
+                ]
+              },
+              {
+                "type": "line",
+                "before": 9,
+                "if": {
+                  "all": ["$style.rule", "$item.heading"]
+                }
+              },
+              {
+                "type": "text",
+                "before": 8,
+                "target": "$item",
+                "paragraphs": [
+                  {
+                    "text": "$item.text",
+                    "size": "body",
+                    "color": "muted",
+                    "lineHeight": 1.4,
+                    "gap": 10
+                  },
+                  {
+                    "each": "$item.bullets",
+                    "text": "$item",
+                    "size": "body",
+                    "color": "muted",
+                    "bullet": true,
+                    "gap": 8
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "type": "stack",
+        "if": "$stacked",
+        "gap": 22,
+        "children": {
+          "each": "$items",
+          "node": {
+            "type": "stack",
+            "children": [
+              {
+                "type": "text",
+                "target": "$item",
+                "paragraphs": [
+                  {
+                    "text": "$item.figure",
+                    "size": 54,
+                    "weight": 600,
+                    "color": "accentText",
+                    "font": "heading",
+                    "lineHeight": 1.1,
+                    "gap": 6
+                  },
+                  {
+                    "text": "$item.heading",
+                    "size": "body+1",
+                    "weight": 600,
+                    "lineHeight": 1.25
+                  }
+                ]
+              },
+              {
+                "type": "line",
+                "before": 9,
+                "if": {
+                  "all": ["$style.rule", "$item.heading"]
+                }
+              },
+              {
+                "type": "text",
+                "before": 8,
+                "target": "$item",
+                "paragraphs": [
+                  {
+                    "text": "$item.text",
+                    "size": "body",
+                    "color": "muted",
+                    "lineHeight": 1.4,
+                    "gap": 10
+                  },
+                  {
+                    "each": "$item.bullets",
+                    "text": "$item",
+                    "size": "body",
+                    "color": "muted",
+                    "bullet": true,
+                    "gap": 8
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "example": {
+    "items": [
+      {
+        "heading": "What we have",
+        "bullets": ["Approved shapes", "Waxed paper"]
+      },
+      {
+        "heading": "What is missing",
+        "bullets": ["Results of the pilot batch", "Night photos"]
+      }
+    ]
+  }
+}

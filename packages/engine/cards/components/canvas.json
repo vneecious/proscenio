@@ -1,0 +1,258 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "canvas",
+  "version": "1.0.0",
+  "name": "Canvas",
+  "purpose": "A drawing no other card covers, made of boxes, circles, text, lines, arrows and polygons in free positions.",
+  "avoid": "using it when another component does the job: a canvas does not rearrange itself when the content changes.",
+  "rules": [
+    "Draw on an area as wide as the slide body, 1136 by up to 520, and leave 24 or more between elements.",
+    "Connect boxes with from and to instead of coordinates, so that arrows follow the boxes.",
+    "Colors are names of the brand. Use accent for one thing only."
+  ],
+  "props": {
+    "width": {
+      "type": "number",
+      "min": 200,
+      "max": 1136,
+      "about": "Width of the drawing area. 1136 when omitted"
+    },
+    "height": {
+      "type": "number",
+      "min": 80,
+      "max": 560,
+      "required": true,
+      "about": "Height of the drawing area"
+    },
+    "elements": {
+      "type": "list",
+      "min": 1,
+      "max": 80,
+      "required": true,
+      "about": "Drawn in order, the last one on top",
+      "of": {
+        "type": "object",
+        "fields": {
+          "id": {
+            "type": "id",
+            "about": "Needed by whatever an arrow or a line connects"
+          },
+          "kind": {
+            "type": "choice",
+            "of": ["box", "ellipse", "text", "line", "arrow", "polygon"],
+            "required": true
+          },
+          "x": {
+            "type": "number",
+            "min": 0,
+            "max": 1280
+          },
+          "y": {
+            "type": "number",
+            "min": 0,
+            "max": 1280
+          },
+          "w": {
+            "type": "number",
+            "min": 0,
+            "max": 1280,
+            "about": "Width, for box, ellipse and text"
+          },
+          "h": {
+            "type": "number",
+            "min": 0,
+            "max": 1280,
+            "about": "Height, for box, ellipse and text"
+          },
+          "x2": {
+            "type": "number",
+            "min": 0,
+            "max": 1280,
+            "about": "Where a line or an arrow ends"
+          },
+          "y2": {
+            "type": "number",
+            "min": 0,
+            "max": 1280
+          },
+          "from": {
+            "type": "id",
+            "about": "Box a line or an arrow leaves from, instead of x and y"
+          },
+          "to": {
+            "type": "id",
+            "about": "Box a line or an arrow arrives at, instead of x2 and y2"
+          },
+          "points": {
+            "type": "list",
+            "min": 3,
+            "max": 24,
+            "of": {
+              "type": "object",
+              "fields": {
+                "x": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1280,
+                  "required": true
+                },
+                "y": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1280,
+                  "required": true
+                }
+              }
+            },
+            "about": "Corners of a polygon"
+          },
+          "title": {
+            "type": "text",
+            "max": 80
+          },
+          "text": {
+            "type": "text",
+            "max": 240
+          },
+          "size": {
+            "type": "choice",
+            "of": ["small", "body", "title"],
+            "about": "Size of the text. body when omitted"
+          },
+          "align": {
+            "type": "choice",
+            "of": ["left", "center"],
+            "about": "left when omitted, except in an ellipse"
+          },
+          "fill": {
+            "type": "choice",
+            "of": [
+              "accent",
+              "accentText",
+              "text",
+              "muted",
+              "box",
+              "border",
+              "neutral",
+              "onAccent",
+              "background",
+              "none"
+            ],
+            "about": "box when omitted"
+          },
+          "stroke": {
+            "type": "choice",
+            "of": [
+              "accent",
+              "accentText",
+              "text",
+              "muted",
+              "box",
+              "border",
+              "neutral",
+              "onAccent",
+              "background",
+              "none"
+            ],
+            "about": "Outline of a shape, or color of a line"
+          },
+          "weight": {
+            "type": "number",
+            "min": 1,
+            "max": 12,
+            "about": "Thickness of the line"
+          },
+          "step": {
+            "type": "integer",
+            "min": 1,
+            "max": 20,
+            "about": "Click it shows up on, in HTML. With the slide when omitted"
+          }
+        }
+      }
+    }
+  },
+  "outputs": {
+    "html": "The drawing, with elements that can show up on a click.",
+    "pdf": "Everything visible.",
+    "pptx": "Native shapes and text, with connectors glued to the boxes."
+  },
+  "body": {
+    "type": "draw",
+    "block": "canvas"
+  },
+  "example": {
+    "height": 320,
+    "elements": [
+      {
+        "id": "idea",
+        "kind": "ellipse",
+        "x": 0,
+        "y": 90,
+        "w": 180,
+        "h": 140,
+        "title": "Idea",
+        "fill": "accent"
+      },
+      {
+        "id": "sketch",
+        "kind": "box",
+        "x": 300,
+        "y": 20,
+        "w": 260,
+        "h": 110,
+        "title": "Sketch",
+        "text": "By hand, in one day"
+      },
+      {
+        "id": "model",
+        "kind": "box",
+        "x": 300,
+        "y": 190,
+        "w": 260,
+        "h": 110,
+        "title": "Model",
+        "text": "Folded paper, real size"
+      },
+      {
+        "kind": "arrow",
+        "from": "idea",
+        "to": "sketch"
+      },
+      {
+        "kind": "arrow",
+        "from": "idea",
+        "to": "model"
+      },
+      {
+        "kind": "polygon",
+        "points": [
+          {
+            "x": 700,
+            "y": 40
+          },
+          {
+            "x": 900,
+            "y": 160
+          },
+          {
+            "x": 700,
+            "y": 280
+          }
+        ],
+        "fill": "border"
+      },
+      {
+        "kind": "text",
+        "x": 940,
+        "y": 112,
+        "w": 196,
+        "h": 100,
+        "title": "One choice",
+        "size": "title"
+      }
+    ]
+  }
+}

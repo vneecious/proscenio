@@ -1,0 +1,10 @@
+node_modules
+**/dist
+**/.cache
+out
+packages/engine/src/generated
+packages/engine/src/text/arial-metrics.ts
+brands/*/metrics.json
+package-lock.json
+**/__snapshots__
+packages/engine/cards/card.schema.json

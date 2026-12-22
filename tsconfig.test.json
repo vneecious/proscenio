@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "composite": false, "noEmit": true, "types": ["node"], "allowJs": true },
+  "include": ["packages/*/test/**/*.ts", "vitest*.config.ts"]
+}

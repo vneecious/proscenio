@@ -1,0 +1,67 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "slide",
+  "id": "testimonial",
+  "version": "1.0.0",
+  "name": "Testimonial",
+  "purpose": "What customers say, in their words.",
+  "props": {
+    "title": {
+      "type": "text",
+      "max": 90,
+      "required": true
+    },
+    "lead": {
+      "type": "text",
+      "max": 160
+    },
+    "quotes": {
+      "type": "component",
+      "of": "quotes",
+      "required": true
+    },
+    "note": {
+      "type": "text",
+      "max": 240,
+      "about": "Closing sentence. Start with **Term:** when it helps"
+    },
+    "source": {
+      "type": "text",
+      "max": 160,
+      "about": "Where the data comes from, only when there is a real source. Otherwise leave it out: never invent one or use it for other notes"
+    }
+  },
+  "frame": "content",
+  "body": {
+    "type": "stack",
+    "gap": 28,
+    "children": [
+      {
+        "type": "use",
+        "card": "quotes",
+        "with": "$quotes"
+      },
+      {
+        "type": "use",
+        "card": "note",
+        "if": "$note",
+        "with": {
+          "text": "$note"
+        }
+      }
+    ]
+  },
+  "example": {
+    "title": "What people say",
+    "quotes": {
+      "items": [
+        {
+          "text": "We put three on the balcony and now we have dinner outside every night.",
+          "name": "Customer Name",
+          "role": "Balcony owner"
+        }
+      ]
+    }
+  }
+}

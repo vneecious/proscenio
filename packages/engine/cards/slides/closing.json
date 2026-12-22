@@ -1,0 +1,110 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "slide",
+  "id": "closing",
+  "version": "1.0.0",
+  "name": "Closing",
+  "purpose": "Ends with the next step.",
+  "props": {
+    "title": {
+      "type": "text",
+      "max": 60,
+      "required": true
+    },
+    "lead": {
+      "type": "text",
+      "max": 160
+    },
+    "contacts": {
+      "type": "list",
+      "of": {
+        "type": "text",
+        "max": 80
+      },
+      "min": 1,
+      "max": 3
+    }
+  },
+  "options": {
+    "position": {
+      "type": "choice",
+      "of": ["top", "middle", "bottom"],
+      "default": "middle",
+      "about": "Height of the text on the page"
+    },
+    "background": {
+      "type": "choice",
+      "of": ["art", "plain", "accent"],
+      "default": "art",
+      "about": "Behind the text: the brand artwork, no artwork, or the accent color"
+    }
+  },
+  "background": {
+    "match": "$style.background",
+    "cases": {
+      "accent": "accent",
+      "plain": "coverPlain"
+    },
+    "else": "closing"
+  },
+  "body": {
+    "type": "layers",
+    "children": [
+      {
+        "type": "use",
+        "card": "logo",
+        "pad": [64, 72, 0, 72]
+      },
+      {
+        "type": "stack",
+        "valign": "$style.position",
+        "pad": [150, 390, 110, 72],
+        "children": [
+          {
+            "type": "text",
+            "role": "title",
+            "paragraphs": [
+              {
+                "text": "$title",
+                "size": "cover",
+                "weight": 600,
+                "font": "heading",
+                "lineHeight": 1.05
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "before": 22,
+            "pad": [0, 100, 0, 0],
+            "paragraphs": [
+              {
+                "text": "$lead",
+                "size": 23,
+                "color": "muted"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "valign": "bottom",
+        "pad": [0, 640, 54, 72],
+        "paragraphs": [
+          {
+            "each": "$contacts",
+            "text": "$item",
+            "size": 18,
+            "lineHeight": 1.4
+          }
+        ]
+      }
+    ]
+  },
+  "example": {
+    "title": "Shall we light it?",
+    "lead": "Next step: approve the pilot batch"
+  }
+}

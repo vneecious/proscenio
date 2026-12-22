@@ -1,0 +1,45 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "slide",
+  "id": "contents",
+  "version": "1.0.0",
+  "name": "Contents",
+  "purpose": "The parts of the presentation.",
+  "props": {
+    "title": {
+      "type": "text",
+      "max": 90,
+      "required": true
+    },
+    "agenda": {
+      "type": "component",
+      "of": "agenda",
+      "required": true
+    }
+  },
+  "frame": "content",
+  "body": {
+    "type": "use",
+    "card": "agenda",
+    "with": "$agenda"
+  },
+  "example": {
+    "title": "What we will cover",
+    "agenda": {
+      "items": [
+        {
+          "title": "The idea",
+          "text": "Why light, and why paper"
+        },
+        {
+          "title": "The product"
+        },
+        {
+          "title": "The launch",
+          "text": "Dates and channels"
+        }
+      ]
+    }
+  }
+}

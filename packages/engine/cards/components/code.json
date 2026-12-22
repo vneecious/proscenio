@@ -1,0 +1,57 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "code",
+  "version": "1.0.0",
+  "name": "Code",
+  "purpose": "One or two samples of code.",
+  "props": {
+    "samples": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "title": {
+            "type": "text",
+            "max": 90
+          },
+          "code": {
+            "type": "text",
+            "max": 1400,
+            "multiline": true,
+            "required": true
+          }
+        }
+      },
+      "min": 1,
+      "max": 2,
+      "required": true
+    }
+  },
+  "options": {
+    "corners": {
+      "type": "choice",
+      "of": ["brand", "square", "soft", "round"],
+      "default": "brand",
+      "about": "Corners of the boxes. \"brand\" uses the size the brand defines"
+    }
+  },
+  "outputs": {
+    "html": "Monospaced text.",
+    "pdf": "Monospaced text.",
+    "pptx": "Editable monospaced text."
+  },
+  "body": {
+    "type": "draw",
+    "block": "code"
+  },
+  "example": {
+    "samples": [
+      {
+        "title": "Request",
+        "code": "{\n  \"card\": \"flow\",\n  \"steps\": []\n}"
+      }
+    ]
+  }
+}

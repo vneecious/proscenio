@@ -1,0 +1,178 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "icon-list",
+  "version": "1.0.0",
+  "name": "Icon list",
+  "purpose": "Short points, each with an icon that helps to find it.",
+  "avoid": "using it when the order matters: use flow.",
+  "rules": ["Choose icons for what they mean, never as decoration."],
+  "props": {
+    "items": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "icon": {
+            "type": "icon",
+            "required": true
+          },
+          "title": {
+            "type": "text",
+            "max": 50,
+            "required": true
+          },
+          "text": {
+            "type": "text",
+            "max": 160
+          }
+        }
+      },
+      "min": 2,
+      "max": 8,
+      "required": true
+    }
+  },
+  "options": {
+    "icon": {
+      "type": "choice",
+      "of": ["side", "above"],
+      "default": "side",
+      "about": "Icon beside the text or above it"
+    },
+    "plate": {
+      "type": "choice",
+      "of": ["none", "circle", "square"],
+      "default": "circle",
+      "about": "What is behind the icon"
+    }
+  },
+  "outputs": {
+    "html": "Icons and text that enter in order.",
+    "pdf": "Icons and text.",
+    "pptx": "Icons as editable shapes, and text."
+  },
+  "body": {
+    "type": "stack",
+    "children": [
+      {
+        "type": "grid",
+        "if": {
+          "eq": ["$style.icon", "side"]
+        },
+        "gap": 30,
+        "minWidth": 420,
+        "maxColumns": 2,
+        "children": {
+          "each": "$items",
+          "node": {
+            "type": "row",
+            "gap": 22,
+            "children": [
+              {
+                "type": "draw",
+                "block": "icon",
+                "settings": {
+                  "name": "$item.icon",
+                  "size": 56,
+                  "plate": "$style.plate"
+                },
+                "width": 56
+              },
+              {
+                "type": "text",
+                "target": "$item",
+                "paragraphs": [
+                  {
+                    "text": "$item.title",
+                    "size": "body+3",
+                    "weight": 600,
+                    "lineHeight": 1.2,
+                    "gap": 6
+                  },
+                  {
+                    "text": "$item.text",
+                    "size": "body",
+                    "color": "muted",
+                    "lineHeight": 1.4
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "type": "grid",
+        "if": {
+          "eq": ["$style.icon", "above"]
+        },
+        "gap": 36,
+        "minWidth": 240,
+        "maxColumns": 4,
+        "children": {
+          "each": "$items",
+          "node": {
+            "type": "stack",
+            "children": [
+              {
+                "type": "draw",
+                "block": "icon",
+                "settings": {
+                  "name": "$item.icon",
+                  "size": 60,
+                  "plate": "$style.plate"
+                }
+              },
+              {
+                "type": "text",
+                "target": "$item",
+                "before": 16,
+                "paragraphs": [
+                  {
+                    "text": "$item.title",
+                    "size": "body+3",
+                    "weight": 600,
+                    "lineHeight": 1.2,
+                    "gap": 6
+                  },
+                  {
+                    "text": "$item.text",
+                    "size": "body",
+                    "color": "muted",
+                    "lineHeight": 1.4
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "example": {
+    "items": [
+      {
+        "icon": "leaf",
+        "title": "Natural paper",
+        "text": "Folded by hand, with vegetable wax"
+      },
+      {
+        "icon": "sun",
+        "title": "Warm light",
+        "text": "Close to the color of a sunset"
+      },
+      {
+        "icon": "clock",
+        "title": "Two minutes",
+        "text": "From the box to the balcony"
+      },
+      {
+        "icon": "truck",
+        "title": "Flat box",
+        "text": "Fits in the mail"
+      }
+    ]
+  }
+}

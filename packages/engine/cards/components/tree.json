@@ -1,0 +1,108 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "tree",
+  "version": "1.0.0",
+  "name": "Tree",
+  "purpose": "A hierarchy with any number of levels and children: organization, structure, breakdown.",
+  "rules": [
+    "A box without \"parent\" is a root.",
+    "The design adapts to the number of boxes. Do not simplify the hierarchy to make it fit."
+  ],
+  "props": {
+    "nodes": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "id": {
+            "type": "id",
+            "required": true
+          },
+          "title": {
+            "type": "text",
+            "max": 60,
+            "required": true
+          },
+          "text": {
+            "type": "text",
+            "max": 90
+          },
+          "parent": {
+            "type": "id",
+            "about": "id of the box above"
+          },
+          "highlight": {
+            "type": "boolean"
+          }
+        }
+      },
+      "min": 2,
+      "max": 150,
+      "required": true
+    }
+  },
+  "options": {
+    "direction": {
+      "type": "choice",
+      "of": ["auto", "down", "side", "list"],
+      "default": "auto",
+      "about": "How the tree grows. \"auto\" picks the one that fits with the largest text"
+    },
+    "shape": {
+      "type": "choice",
+      "of": ["filled", "outline", "bar", "open"],
+      "default": "filled",
+      "about": "How boxes look"
+    },
+    "corners": {
+      "type": "choice",
+      "of": ["brand", "square", "soft", "round"],
+      "default": "brand",
+      "about": "Corners of the boxes. \"brand\" uses the size the brand defines"
+    }
+  },
+  "outputs": {
+    "html": "Shows up level by level, on click.",
+    "pdf": "The whole tree.",
+    "pptx": "Shapes with connectors that stay glued when a box moves."
+  },
+  "body": {
+    "type": "draw",
+    "block": "tree"
+  },
+  "example": {
+    "nodes": [
+      {
+        "id": "studio",
+        "title": "Studio"
+      },
+      {
+        "id": "design",
+        "title": "Design",
+        "parent": "studio"
+      },
+      {
+        "id": "sales",
+        "title": "Sales",
+        "parent": "studio"
+      },
+      {
+        "id": "lamps",
+        "title": "Lamps",
+        "parent": "design"
+      },
+      {
+        "id": "packaging",
+        "title": "Packaging",
+        "parent": "design"
+      },
+      {
+        "id": "site",
+        "title": "Site",
+        "parent": "sales"
+      }
+    ]
+  }
+}

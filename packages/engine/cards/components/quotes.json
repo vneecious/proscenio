@@ -1,0 +1,138 @@
+{
+  "$schema": "../card.schema.json",
+  "format": 1,
+  "kind": "component",
+  "id": "quotes",
+  "version": "1.0.0",
+  "name": "Quotes",
+  "purpose": "Gives customers a voice.",
+  "avoid": "using it for your own slogan: use the slide statement.",
+  "rules": ["Quote one idea and cut the rest.", "Only quote real people, with their permission."],
+  "props": {
+    "items": {
+      "type": "list",
+      "of": {
+        "type": "object",
+        "fields": {
+          "text": {
+            "type": "text",
+            "max": 280,
+            "required": true
+          },
+          "name": {
+            "type": "text",
+            "max": 50,
+            "required": true
+          },
+          "role": {
+            "type": "text",
+            "max": 80,
+            "about": "Position and company"
+          },
+          "photo": {
+            "type": "image",
+            "about": "Without it, the initials are shown"
+          }
+        }
+      },
+      "min": 1,
+      "max": 3,
+      "required": true
+    }
+  },
+  "options": {
+    "divider": {
+      "type": "boolean",
+      "default": false,
+      "about": "Vertical line between the quotes"
+    }
+  },
+  "outputs": {
+    "html": "Quotes that enter in order.",
+    "pdf": "All quotes.",
+    "pptx": "Editable text and pictures."
+  },
+  "body": {
+    "type": "row",
+    "gap": 56,
+    "alignParts": true,
+    "divider": "$style.divider",
+    "children": {
+      "each": "$items",
+      "node": {
+        "type": "stack",
+        "children": [
+          {
+            "type": "line",
+            "color": "accent",
+            "weight": 4
+          },
+          {
+            "type": "text",
+            "before": 26,
+            "paragraphs": [
+              {
+                "text": "$item.text",
+                "size": {
+                  "when": {
+                    "eq": ["$count", 1]
+                  },
+                  "then": 34,
+                  "else": "body+4"
+                },
+                "weight": 500,
+                "font": "heading",
+                "lineHeight": 1.35
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "before": 30,
+            "gap": 18,
+            "children": [
+              {
+                "type": "draw",
+                "block": "portrait",
+                "width": 64,
+                "settings": {
+                  "from": "item",
+                  "size": 64
+                }
+              },
+              {
+                "type": "text",
+                "pad": [8, 0, 0, 0],
+                "target": "$item.name",
+                "paragraphs": [
+                  {
+                    "text": "$item.name",
+                    "size": "body",
+                    "weight": 600,
+                    "lineHeight": 1.3,
+                    "gap": 2
+                  },
+                  {
+                    "text": "$item.role",
+                    "size": "small",
+                    "color": "muted",
+                    "lineHeight": 1.3
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "example": {
+    "items": [
+      {
+        "text": "We put three on the balcony and now we have dinner outside every night.",
+        "name": "Customer Name",
+        "role": "Balcony owner"
+      }
+    ]
+  }
+}

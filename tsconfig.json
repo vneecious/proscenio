@@ -1,0 +1,8 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/engine" },
+    { "path": "packages/engine/src/client" },
+    { "path": "packages/cli" }
+  ]
+}
