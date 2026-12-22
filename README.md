@@ -163,4 +163,4 @@ npm run slides -- prove   # tests every card with little, typical and a lot of c
 
 ## License
 
-[Apache 2.0](LICENSE). Two things inside have licenses of their own: the icons, from [Lucide](packages/engine/licenses/lucide.txt), and the fonts of the example brand, [Fredoka](brands/pirilume/fonts/LICENSE-Fredoka) and [Nunito](brands/pirilume/fonts/LICENSE-Nunito). Brands and templates kept outside this repository are not covered by its license.
+[Apache 2.0](LICENSE). Two things inside have licenses of their own: the icons, from [Lucide](packages/engine/licenses/lucide.txt), and the fonts of the example brand, [Manrope](brands/pirilume/fonts/LICENSE-Manrope) and [Figtree](brands/pirilume/fonts/LICENSE-Figtree). Brands and templates kept outside this repository are not covered by its license.

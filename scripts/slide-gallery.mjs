@@ -49,43 +49,52 @@ const GROUPS = {
   'Everything else': ['code-sample', 'composition'],
 };
 
-const NIGHTS = [
-  ['#1d2a4d', '#ffd23f'],
-  ['#3b1f3f', '#ff8a5c'],
-  ['#123c3a', '#ffe9b0'],
+/** Papers of the brand: the shadow and the light of a fold. */
+const VIOLET = ['#2a14b8', '#6a50ff'];
+const LILAC = ['#a596f5', '#f1eeff'];
+const PEACH = ['#f07f55', '#ffd2ba'];
+const ROOMS = [
+  ['#3517e6', VIOLET, LILAC, PEACH],
+  ['#ffd9c7', PEACH, LILAC, VIOLET],
+  ['#cfc6ff', LILAC, PEACH, VIOLET],
 ];
 
-/** A paper lamp at night. */
-function lamp(index) {
-  const [night, light] = NIGHTS[index % NIGHTS.length];
-  const lamps = [
-    [800, 420, 190],
-    [330, 300, 90],
-    [1270, 250, 110],
-  ].map(
-    ([x, y, r]) =>
-      `<path d="M${x} 0V${y - r}" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>` +
-      `<circle cx="${x}" cy="${y}" r="${r * 1.7}" fill="${light}" opacity=".12"/>` +
-      `<circle cx="${x}" cy="${y}" r="${r * 1.3}" fill="${light}" opacity=".2"/>` +
-      `<circle cx="${x}" cy="${y}" r="${r}" fill="${light}"/>` +
-      [0.35, 0.7]
-        .map(
-          (part) =>
-            `<ellipse cx="${x}" cy="${y}" rx="${r * part}" ry="${r}" fill="none" stroke="${night}" stroke-opacity=".25" stroke-width="4"/>`,
-        )
-        .join(''),
+/** A round paper lamp, folded like a fan. The light comes from above, on the left. */
+function rosette(x, y, radius, folds, [shadow, light]) {
+  const at = (angle, r) => `${(x + r * Math.cos(angle)).toFixed(1)},${(y + r * Math.sin(angle)).toFixed(1)}`;
+  const halves = Array.from({ length: folds * 2 }, (_, i) => {
+    const [start, end] = [i, i + 1].map((edge) => (edge * Math.PI) / folds);
+    const [from, to] = i % 2 ? [radius * 0.96, radius] : [radius, radius * 0.96];
+    const lit = 0.5 + 0.5 * Math.cos(start + 2.3 + (i % 2 ? -0.9 : 0.9));
+    return `<polygon points="${x},${y} ${at(start, from)} ${at(end, to)}" fill="${light}" fill-opacity="${lit.toFixed(2)}"/>`;
+  });
+  return (
+    `<circle cx="${x + radius * 0.05}" cy="${y + radius * 0.1}" r="${radius}" fill="#110838" opacity=".22"/>` +
+    `<circle cx="${x}" cy="${y}" r="${radius * 0.97}" fill="${shadow}"/>${halves.join('')}`
   );
-  return `<rect width="1600" height="900" fill="${night}"/>${lamps.join('')}<path d="M0 780H1600V900H0Z" fill="#000" opacity=".25"/>`;
+}
+
+/** Folded lamps on a wall. */
+function lamps(index) {
+  const [wall, big, middle, small] = ROOMS[index % ROOMS.length];
+  return (
+    `<rect width="1600" height="900" fill="${wall}"/>` +
+    rosette(800, 450, 350, 30, big) +
+    rosette(800, 450, 200, 24, middle) +
+    rosette(800, 450, 84, 16, small) +
+    rosette(270, 690, 150, 22, middle) +
+    rosette(1370, 200, 130, 20, small)
+  );
 }
 
 /** A page of a store, wide or tall. */
 const store = (width, height) =>
-  `<rect width="${width}" height="${height}" fill="#fffdf5"/><rect width="${width}" height="${height * 0.5}" fill="#ffd23f"/>` +
-  `<circle cx="${width / 2}" cy="${height * 0.26}" r="${Math.min(width, height) * 0.17}" fill="#ff5a36"/>` +
+  `<rect width="${width}" height="${height}" fill="#fff"/><rect width="${width}" height="${height * 0.5}" fill="#3517e6"/>` +
+  rosette(width / 2, height * 0.25, Math.min(width, height) * 0.19, 24, PEACH) +
   [0, 1, 2]
     .map(
       (i) =>
-        `<rect x="${width * (0.06 + i * 0.305)}" y="${height * 0.58}" width="${width * 0.27}" height="${height * 0.3}" rx="16" fill="#ffe3d6"/>`,
+        `<rect x="${width * (0.06 + i * 0.305)}" y="${height * 0.58}" width="${width * 0.27}" height="${height * 0.3}" rx="16" fill="#e6e1ff"/>`,
     )
     .join('');
 
@@ -96,7 +105,7 @@ const MARKS = [
   '<path d="M150 60L240 150L150 240L60 150Z"/>',
 ];
 const partner = (index) =>
-  `<g fill="#2b1a12">${MARKS[index % MARKS.length]}<rect x="280" y="110" width="${240 + index * 20}" height="34" rx="17"/><rect x="280" y="166" width="170" height="24" rx="12" opacity=".5"/></g>`;
+  `<g fill="#150a4d">${MARKS[index % MARKS.length]}<rect x="280" y="110" width="${240 + index * 20}" height="34" rx="17"/><rect x="280" y="166" width="170" height="24" rx="12" opacity=".5"/></g>`;
 
 /** What stands in for the pictures of the examples, by the name this script gives them. */
 function drawPicture(name) {
@@ -111,7 +120,7 @@ function drawPicture(name) {
           : [1600, 1000, store(1600, 1000)]
         : card === 'screenshot'
           ? [1600, 1000, store(1600, 1000)]
-          : [1600, 900, lamp(index)];
+          : [1600, 900, lamps(index)];
   const html = `<!DOCTYPE html><style>*{margin:0}svg{display:block}</style><svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${content}</svg>`;
   return chromePlatform.screenshot(html, { width, height, transparent: card === 'logos' });
 }
