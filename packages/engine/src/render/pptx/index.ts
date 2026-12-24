@@ -15,6 +15,7 @@ import { toBase64 } from '../bytes.js';
 import { artOf, backgroundColors, backgroundPage, logoPage } from '../html.js';
 import { embedPage } from '../embed.js';
 import { imageDataUri, imageSize } from '../image.js';
+import { escape } from '../markup.js';
 import {
   addChart,
   addImage,
@@ -61,7 +62,8 @@ export async function renderPptx({ deck, scenes, brand, files, platform }: PptxI
   pptx.layout = 'WIDE';
   pptx.title = deck.title;
   pptx.author = brand.name;
-  pptx.company = brand.name;
+  // PptxGenJS escapes the title and the author, but not the company.
+  pptx.company = escape(brand.name);
   pptx.theme = { headFontFace: brand.fonts.officeHeading, bodyFontFace: brand.fonts.office };
 
   const masters = await defineMasters(pptx, scenes, brand, platform);

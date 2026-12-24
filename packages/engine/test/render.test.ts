@@ -103,6 +103,15 @@ describe('PowerPoint', () => {
     expect(await read(/^ppt\/charts\/chart\d+\.xml$/)).toContain(element);
   });
 
+  it('escapes the name of the brand in the properties of the file', async () => {
+    const template = baseTemplate();
+    const brand = { ...template.brand, name: 'Sun & Moon <Studio>' };
+    const read = await openPptx(deckOf(process), { ...template, brand });
+    const name = 'Sun &amp; Moon &lt;Studio&gt;';
+    expect(await read('docProps/app.xml')).toContain(`<Company>${name}</Company>`);
+    expect(await read('docProps/core.xml')).toContain(`<dc:creator>${name}</dc:creator>`);
+  });
+
   it('declares only the parts it has', async () => {
     const read = await openPptx(deckOf(process, chart({})));
     const parts = [...(await read('[Content_Types].xml')).matchAll(/PartName="\/([^"]+)"/g)].map((m) => m[1]);
