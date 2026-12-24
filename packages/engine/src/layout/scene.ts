@@ -157,6 +157,11 @@ export interface EmbedElement extends Rect, Motion, Addressed {
 export interface LogoElement extends Rect {
   kind: 'logo';
 }
+/** A picture of the brand, by name. The page decides which version is legible, as with the logo. */
+export interface MarkElement extends Rect {
+  kind: 'mark';
+  name: string;
+}
 export interface PageNumberElement extends Rect {
   kind: 'pageNumber';
   color: string;
@@ -172,6 +177,7 @@ export type SceneElement =
   | ImageElement
   | EmbedElement
   | LogoElement
+  | MarkElement
   | PageNumberElement;
 
 export type Background = 'plain' | 'accent' | 'cover' | 'section' | 'closing' | 'coverPlain';

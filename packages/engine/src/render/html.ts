@@ -13,6 +13,7 @@ import {
   type ImageElement,
   type LineElement,
   type LogoElement,
+  type MarkElement,
   type Motion,
   type PageNumberElement,
   type PathElement,
@@ -300,6 +301,14 @@ const logoHtml = (e: LogoElement, { scene, brand }: RenderContext) =>
     { class: 'logo', style: css(place(e)), role: 'img', 'aria-label': brand.name },
     `<use href="#logo-${scene.theme.logo}"/>`,
   );
+function markHtml(e: MarkElement, { scene, brand, images }: RenderContext): string {
+  const { [scene.theme.logo]: picture, alt } = brand.marks[e.name];
+  // A space keeps it apart from the files of a deck, whose names come from the same map.
+  const key = `mark ${e.name} ${scene.theme.logo}`;
+  let uri = images.get(key);
+  if (!uri) images.set(key, (uri = imageDataUri(picture.bytes)));
+  return `<img${attributes({ class: 'image', style: css(place(e)), src: uri, alt })}>`;
+}
 const pageNumberHtml = (e: PageNumberElement, { pageNumber }: RenderContext) =>
   tag('span', { class: 'page-number', style: css({ ...place(e), color: e.color }) }, String(pageNumber));
 
@@ -327,6 +336,8 @@ function elementHtml(e: SceneElement, ctx: RenderContext, isStill: boolean): str
       );
     case 'logo':
       return logoHtml(e, ctx);
+    case 'mark':
+      return markHtml(e, ctx);
     case 'pageNumber':
       return pageNumberHtml(e, ctx);
   }

@@ -6,7 +6,9 @@ import {
   createTemplate,
   deckJsonSchema,
   describeCards,
+  extendBrand,
   templateFromDeck,
+  type Brand,
   type BrandAssets,
 } from '@proscenio/engine';
 import { describe, expect, it } from 'vitest';
@@ -361,5 +363,72 @@ describe('templateFromDeck', () => {
     expect(Object.keys(data.variants)).toEqual(['process-slide-1']);
     const { errors } = check({ title: 'New', slides: data.pages }, { template: template(data) });
     expect(errors).toEqual([]);
+  });
+});
+
+describe('marks of a brand', () => {
+  /** A PNG described only by its header, which is all the layout reads. */
+  const png = (width: number, height: number) => {
+    const bytes = Buffer.alloc(33);
+    bytes.writeUInt32BE(0x89504e47, 0);
+    bytes.writeUInt32BE(width, 16);
+    bytes.writeUInt32BE(height, 20);
+    return bytes.toString('base64');
+  };
+  const encoded: Record<string, string> = { 'white.png': png(200, 100), 'color.png': png(100, 100) };
+  const pictures = { text: () => '', base64: (file: string) => encoded[file] ?? '' };
+  const client = {
+    openings: { client: { background: '#101820' } },
+    marks: { 'client-logo': { onDark: 'white.png', onLight: 'color.png', alt: 'Client' } },
+  };
+  const card = (id: string, background?: string) => ({
+    format: 1,
+    kind: 'slide',
+    id,
+    version: '1.0.0',
+    name: id,
+    purpose: 'Shows a mark.',
+    background,
+    props: {},
+    body: { type: 'draw', block: 'mark', settings: { name: 'client-logo', height: 80, align: 'right' } },
+    example: {},
+  });
+  const templateOf = (brand: Brand) =>
+    createTemplate(
+      { id: 'test', name: 'Test', cards: [card('client-cover', 'client'), card('page')] },
+      baseTemplate(),
+      brand,
+    );
+  const agency = createBrand({ name: 'Agency', colors: { accent: '#0a7d5a' } }, assets);
+  const deck = deckOf({ card: 'client-cover' }, { card: 'page' });
+
+  it('shows the version that is legible on each page, whole and in its place', () => {
+    const { errors, scenes } = check(deck, { template: templateOf(extendBrand(agency, client, pictures)) });
+    expect(errors).toEqual([]);
+    expect(scenes.map((scene) => elementsOf(scene, 'mark'))).toEqual([
+      [expect.objectContaining({ x: 1120, y: 0, w: 160, h: 80 })],
+      [expect.objectContaining({ x: 1200, y: 0, w: 80, h: 80 })],
+    ]);
+  });
+
+  it('draws in HTML and in PowerPoint', async () => {
+    const template = templateOf(extendBrand(agency, client, pictures));
+    const { outputs } = await build(deck, fakePlatform, { template, formats: ['html'] });
+    expect(decode(outputs.html)).toContain(`src="data:image/png;base64,${encoded['white.png']}"`);
+    const part = await openPptx(deck, template);
+    expect(await part('ppt/slides/slide1.xml')).toContain('descr="Client"');
+  });
+
+  it('leaves the brand as it was, and says which marks exist', () => {
+    extendBrand(agency, client, pictures);
+    expect(agency.marks).toEqual({});
+    const other = { ...client, marks: { signature: client.marks['client-logo'] } };
+    const { errors } = check(deck, { template: templateOf(extendBrand(agency, other, pictures)) });
+    expect(errors[0].message).toMatch(/"client-logo".*Use: signature/);
+  });
+
+  it('refuses a file that is not a picture', () => {
+    const lost = { marks: { lost: { onDark: 'lost.png', alt: 'Lost' } } };
+    expect(() => extendBrand(agency, lost, pictures)).toThrow(/"lost.png" of the mark "lost"/);
   });
 });

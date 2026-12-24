@@ -9,7 +9,7 @@ import { embed } from './embed.js';
 import { funnel } from './funnel.js';
 import { icon } from './icon.js';
 import { image } from './image.js';
-import { logo, pageNumber } from './marks.js';
+import { logo, mark, pageNumber } from './marks.js';
 import { matrix } from './matrix.js';
 import { network } from './network.js';
 import { picture, portrait, qr } from './picture.js';
@@ -31,6 +31,7 @@ export const blocks: Readonly<Record<string, CalculationBlock>> = {
   icon,
   image,
   logo,
+  mark,
   matrix,
   network,
   pageNumber,
