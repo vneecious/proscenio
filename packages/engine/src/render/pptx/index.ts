@@ -15,6 +15,7 @@ import { toBase64 } from '../bytes.js';
 import { artOf, backgroundColors, backgroundPage, logoPage } from '../html.js';
 import { embedPage } from '../embed.js';
 import { imageDataUri, imageSize } from '../image.js';
+import { escape } from '../markup.js';
 import {
   addChart,
   addImage,
@@ -30,6 +31,7 @@ import { embedFonts } from './embedded-fonts.js';
 import { postProcess, titleOf } from './post-process.js';
 import { createPptx, type MasterObject, type Pptx, type PptxSlide } from './pptxgen.js';
 import { hex, inches, points } from './units.js';
+import { dropControls } from './controls.js';
 
 const LOGO_WIDTH = 900;
 const MASTER_NAMES: Record<Background, string> = {
@@ -55,13 +57,17 @@ const masterName = (background: PageBackground): string =>
   background.charAt(0).toUpperCase() + background.slice(1).replaceAll('-', ' ');
 const masterKey = ({ background, theme }: Scene) => `${background}|${theme.background.join()}`;
 
-export async function renderPptx({ deck, scenes, brand, files, platform }: PptxInput): Promise<Uint8Array> {
+export async function renderPptx({ files, platform, ...input }: PptxInput): Promise<Uint8Array> {
+  const { deck } = input;
+  const scenes = dropControls(input.scenes);
+  const brand = { ...input.brand, name: dropControls(input.brand.name) };
   const pptx = createPptx();
   pptx.defineLayout({ name: 'WIDE', width: inches(PAGE.width), height: inches(PAGE.height) });
   pptx.layout = 'WIDE';
-  pptx.title = deck.title;
+  pptx.title = dropControls(deck.title);
   pptx.author = brand.name;
-  pptx.company = brand.name;
+  // PptxGenJS escapes the title and the author, but not the company.
+  pptx.company = escape(brand.name);
   pptx.theme = { headFontFace: brand.fonts.officeHeading, bodyFontFace: brand.fonts.office };
 
   const masters = await defineMasters(pptx, scenes, brand, platform);
