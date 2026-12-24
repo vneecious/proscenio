@@ -14,10 +14,12 @@ export { InputError, type Problem } from './errors.js';
 export {
   brandSchema,
   createBrand,
+  extendBrand,
   parseBrand,
   type Brand,
   type BrandAssets,
   type BrandData,
+  type BrandMark,
   type MeasuredFonts,
 } from './brand/brand.js';
 export {

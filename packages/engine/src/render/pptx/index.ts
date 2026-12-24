@@ -1,6 +1,6 @@
 /** Editable PowerPoint: every element of a scene becomes a native object. */
 import JSZip from 'jszip';
-import type { Brand } from '../../brand/brand.js';
+import type { Brand, LogoVersion } from '../../brand/brand.js';
 import type { DeckFiles } from '../../deck/check.js';
 import type { Deck } from '../../deck/deck.js';
 import {
@@ -31,6 +31,7 @@ import { embedFonts } from './embedded-fonts.js';
 import { postProcess, titleOf } from './post-process.js';
 import { createPptx, type MasterObject, type Pptx, type PptxSlide } from './pptxgen.js';
 import { hex, inches, points } from './units.js';
+import { dropControls } from './controls.js';
 
 const LOGO_WIDTH = 900;
 const MASTER_NAMES: Record<Background, string> = {
@@ -56,11 +57,14 @@ const masterName = (background: PageBackground): string =>
   background.charAt(0).toUpperCase() + background.slice(1).replaceAll('-', ' ');
 const masterKey = ({ background, theme }: Scene) => `${background}|${theme.background.join()}`;
 
-export async function renderPptx({ deck, scenes, brand, files, platform }: PptxInput): Promise<Uint8Array> {
+export async function renderPptx({ files, platform, ...input }: PptxInput): Promise<Uint8Array> {
+  const { deck } = input;
+  const scenes = dropControls(input.scenes);
+  const brand = { ...input.brand, name: dropControls(input.brand.name) };
   const pptx = createPptx();
   pptx.defineLayout({ name: 'WIDE', width: inches(PAGE.width), height: inches(PAGE.height) });
   pptx.layout = 'WIDE';
-  pptx.title = deck.title;
+  pptx.title = dropControls(deck.title);
   pptx.author = brand.name;
   // PptxGenJS escapes the title and the author, but not the company.
   pptx.company = escape(brand.name);
@@ -79,6 +83,7 @@ export async function renderPptx({ deck, scenes, brand, files, platform }: PptxI
         files,
         embeds,
         logo: logos.get(scene.theme.logo),
+        version: scene.theme.logo,
         isTitle: e === title,
       }),
     );
@@ -181,6 +186,8 @@ interface Resources {
   files: DeckFiles;
   embeds: ReadonlyMap<SceneElement, string>;
   logo?: string;
+  /** Of the logo and of the marks. */
+  version: LogoVersion;
   isTitle: boolean;
 }
 
@@ -189,7 +196,7 @@ function addElement(
   slide: PptxSlide,
   e: SceneElement,
   name: string,
-  { brand, files, embeds, logo, isTitle }: Resources,
+  { brand, files, embeds, logo, version, isTitle }: Resources,
 ): void {
   const { fonts } = brand;
   switch (e.kind) {
@@ -215,6 +222,12 @@ function addElement(
     case 'logo':
       if (logo) slide.addImage({ data: logo, ...areaOf(e), altText: brand.name, objectName: name });
       return;
+    case 'mark': {
+      const mark = brand.marks[e.name];
+      const data = imageDataUri(mark[version].bytes);
+      slide.addImage({ data, ...areaOf(e), altText: mark.alt, objectName: name });
+      return;
+    }
     case 'pageNumber':
       return setPageNumber(slide, e, fonts);
     case 'connection':

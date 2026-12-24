@@ -35,6 +35,8 @@ A name and an accent are enough to start. The same company may have several bran
 
 The engine works out the other colors, with legible text over each background. Do not fill in `lightOverrides` or `darkOverrides` to copy a manual: use them only when the result is visibly wrong.
 
+`marks` are more pictures of the brand, in PNG or JPG, that a card places by name with the block `mark`, such as a signature on the side of every page: `"marks": { "signature": { "onDark": "art/white.png", "onLight": "art/color.png", "alt": "Acme" } }`. Like the logo, the version that shows is the legible one over each background.
+
 Charts with more than one series and calendars with categories tell them apart by color. When the derived colors do not look like the company, say which to use, in order, in `lightOverrides.series` and `darkOverrides.series`. Pick colors a color-blind person can tell apart: neighbors should differ in lightness.
 
 The accent also fills the whole page of `statement`. When it is too bright for that, set a calmer color in `accentPage`: `"colors": { "accent": "#5522cc", "accentPage": "#1c0c4e" }`. A palette takes it too.

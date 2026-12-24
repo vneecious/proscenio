@@ -9,6 +9,7 @@ import { BACKGROUNDS } from '../layout/scene.js';
 import { ARIAL } from '../text/arial-metrics.js';
 import type { FamilyMetrics, FontMetrics } from '../text/measure.js';
 import { fromBase64 } from '../render/bytes.js';
+import { imageSize } from '../render/image.js';
 import { contrast, legibleOn, mix, textOn } from './colors.js';
 import { forbidsEmbedding, readOfficeFont, type OfficeFont } from './office-fonts.js';
 
@@ -100,6 +101,15 @@ const opening = z.strictObject({
   art: art.optional(),
   palette: z.string().optional().describe('Palette of the whole deck when this page opens it'),
 });
+
+/** A picture with a version for each kind of background, like the logo. */
+const mark = z
+  .strictObject({
+    onDark: z.string().optional().describe('PNG or JPG file used over dark backgrounds'),
+    onLight: z.string().optional().describe('PNG or JPG file used over light backgrounds'),
+    alt: z.string().min(1).describe('What it is, for people who cannot see it'),
+  })
+  .refine(({ onDark, onLight }) => onDark ?? onLight, 'needs onDark or onLight');
 
 const colors = z.strictObject({
   accent: color.describe('The main color. It marks one thing per slide'),
@@ -207,8 +217,15 @@ export const brandSchema = z.strictObject({
     .refine((openings) => !BACKGROUNDS.some((name) => name in openings), 'cannot reuse a built-in name')
     .optional()
     .describe('More opening pages. A card asks for one by name in its background'),
+  marks: z
+    .record(z.string().regex(NAME, 'use names such as "partner-logo"'), mark)
+    .optional()
+    .describe('More pictures that cards place by name, such as a signature on the side of the page'),
   guidelines: z.array(z.string()).optional().describe('Rules of use, written for the AI that creates decks'),
 });
+
+/** What somebody else adds to a brand, such as the client for whom a deck is made. */
+const additionsSchema = brandSchema.pick({ openings: true, marks: true });
 
 export type BrandData = z.infer<typeof brandSchema>;
 export type BrandArt = z.infer<typeof art>;
@@ -278,6 +295,14 @@ export interface BrandLogo {
   ratio: number;
 }
 
+/** One version of a mark, ready to be drawn. */
+export interface MarkPicture {
+  bytes: Uint8Array;
+  /** Width divided by height. */
+  ratio: number;
+}
+export type BrandMark = Record<LogoVersion, MarkPicture> & { alt: string };
+
 /** Reads the brand's own files: fonts, logo and artwork. */
 export interface BrandAssets {
   text(file: string): string;
@@ -301,6 +326,7 @@ export interface Brand {
   logo: BrandLogo | null;
   art: NonNullable<BrandData['art']>;
   openings: Record<string, BrandOpening>;
+  marks: Record<string, BrandMark>;
   palettes: Record<string, BrandPalette>;
   guidelines: string[];
   metrics: FontMetrics;
@@ -375,6 +401,13 @@ function createOpening({
     art,
     palette,
   };
+}
+
+function checkOpeningPalettes(openings: Brand['openings'], brand: Pick<Brand, 'name' | 'palettes'>): void {
+  for (const [name, { palette }] of Object.entries(openings)) {
+    if (palette !== undefined && !Object.hasOwn(brand.palettes, palette))
+      throw new InputError(`opening "${name}" ${unknownPalette(palette, brand)}`);
+  }
 }
 
 const openingWarnings = (openings: Brand['openings']): string[] =>
@@ -477,6 +510,32 @@ function prepareLogo(logo: NonNullable<BrandData['logo']>, assets: BrandAssets):
   };
 }
 
+function prepareMark(
+  name: string,
+  { onDark, onLight, alt }: z.infer<typeof mark>,
+  assets: BrandAssets,
+): BrandMark {
+  const read = (file: string): MarkPicture => {
+    try {
+      const bytes = fromBase64(assets.base64(file));
+      const { width, height } = imageSize(bytes);
+      return { bytes, ratio: width / height };
+    } catch (error) {
+      throw new InputError(
+        `the file "${file}" of the mark "${name}" cannot be used: ${(error as Error).message}`,
+      );
+    }
+  };
+  const dark = read((onDark ?? onLight)!);
+  return { onDark: dark, onLight: onDark && onLight ? read(onLight) : dark, alt };
+}
+
+const prepareAll = <Data, Ready>(
+  items: Record<string, Data> | undefined,
+  prepare: (data: Data, name: string) => Ready,
+): Record<string, Ready> =>
+  Object.fromEntries(Object.entries(items ?? {}).map(([name, data]) => [name, prepare(data, name)]));
+
 function fontWarnings(fonts: Brand['fonts'], embedded: OfficeFont[]): string[] {
   const names = [...new Set([fonts.office, fonts.officeHeading])].filter((name) => name !== 'Arial');
   const files = (name: string) => embedded.filter(({ family }) => family === name);
@@ -537,16 +596,9 @@ export function createBrand(
     readOfficeFont(entry, fromBase64(assets.base64(entry.file))),
   );
   const themes = createThemes(data.colors);
-  const palettes = Object.fromEntries(
-    Object.entries(data.palettes ?? {}).map(([name, value]) => [name, createPalette(value, data)]),
-  );
-  const openings = Object.fromEntries(
-    Object.entries(data.openings ?? {}).map(([name, value]) => [name, createOpening(value)]),
-  );
-  for (const [name, { palette }] of Object.entries(openings)) {
-    if (palette !== undefined && !Object.hasOwn(palettes, palette))
-      throw new InputError(`opening "${name}" ${unknownPalette(palette, { name: data.name, palettes })}`);
-  }
+  const palettes = prepareAll(data.palettes, (value) => createPalette(value, data));
+  const openings = prepareAll(data.openings, createOpening);
+  checkOpeningPalettes(openings, { name: data.name, palettes });
   return {
     name: data.name,
     language: data.language ?? 'en',
@@ -567,6 +619,7 @@ export function createBrand(
     logo: data.logo ? prepareLogo(data.logo, assets) : null,
     art: data.art ?? {},
     openings,
+    marks: prepareAll(data.marks, (value, name) => prepareMark(name, value, assets)),
     palettes,
     guidelines: data.guidelines ?? [],
     metrics: { screen: measured?.screen ?? paddedArial(), heading: measured?.heading, fallback: ARIAL },
@@ -580,6 +633,29 @@ export function createBrand(
       ...openingWarnings(openings),
       ...fontWarnings(fonts, officeFonts),
     ],
+  };
+}
+
+/**
+ * The same brand with more openings and marks, which win over the ones of the same name. It is how the pages of one
+ * deck take the color and the logo of a client while the rest stays in the brand. The assets read only the new files.
+ */
+export function extendBrand(brand: Brand, input: unknown, assets: BrandAssets): Brand {
+  const result = additionsSchema.safeParse(input);
+  if (!result.success) throw schemaError('invalid additions to the brand', result.error.issues);
+  const openings = prepareAll(result.data.openings, createOpening);
+  checkOpeningPalettes(openings, brand);
+  const withFile = Object.entries(openings).find(([, { art }]) => art?.type === 'image');
+  if (withFile)
+    throw new InputError(`opening "${withFile[0]}": only the brand itself can have artwork in a file`);
+  return {
+    ...brand,
+    openings: { ...brand.openings, ...openings },
+    marks: {
+      ...brand.marks,
+      ...prepareAll(result.data.marks, (value, name) => prepareMark(name, value, assets)),
+    },
+    warnings: [...brand.warnings, ...openingWarnings(openings)],
   };
 }
 

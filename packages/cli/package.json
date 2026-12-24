@@ -1,6 +1,6 @@
 {
   "name": "@proscenio/cli",
-  "version": "0.3.0",
+  "version": "0.4.2",
   "private": true,
   "license": "Apache-2.0",
   "description": "Command line and Node.js platform (files, headless Chrome) for the engine.",
@@ -22,7 +22,7 @@
     "prepack": "node ../../scripts/copy-license.mjs"
   },
   "dependencies": {
-    "@proscenio/engine": "0.3.0",
+    "@proscenio/engine": "0.4.2",
     "pngjs": "^7.0.0",
     "svgpath": "^2.7.3"
   }
