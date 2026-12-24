@@ -123,3 +123,31 @@ describe('check', () => {
     expect(crowded(12, 1, { labels })).toMatch(/run into each other/);
   });
 });
+
+describe('draft', () => {
+  const slides = [
+    { card: 'cover', title: 'Launch' },
+    { card: 'process', title: 'Steps', flow: { steps: [{ title: 'Brief' }, { title: 'Delivery' }] } },
+  ];
+  const deck = deckOf(...slides);
+  const draw = (changes: object) => check({ ...deck, ...changes }).scenes;
+
+  it('marks every page, on top of everything, in the language of the deck', () => {
+    const scenes = draw({ status: 'draft', language: 'pt-BR' });
+    expect(scenes).toHaveLength(2);
+    for (const scene of scenes) {
+      const mark = elementsOf(scene, 'text').at(-1)!;
+      expect(scene.elements.at(-1)).toBe(mark);
+      expect(mark.paragraphs[0].text).toBe('Rascunho');
+      expect(mark.y).toBe(0);
+    }
+  });
+
+  it('changes nothing but the mark', () => {
+    const final = draw({ status: 'final' });
+    expect(final).toEqual(draw({}));
+    expect(draw({ status: 'draft' }).map(({ elements }) => elements.slice(0, -1))).toEqual(
+      final.map(({ elements }) => elements),
+    );
+  });
+});

@@ -63,6 +63,10 @@ The HTML for the audience never carries the notes, because people send it to oth
 
 A person points at something and asks for a change. Whoever talks to the person, usually an AI, answers with an edit: the addresses pointed at and the changes. The engine refuses any change outside them, so the rest of the deck is locked by construction. A general request uses the target `*`.
 
+## Draft and final
+
+`"status": "draft"` in a deck puts a small mark on every page of every output, in the language of the deck. `"final"`, or no status, draws the same pages without it. Changing the status is the whole approval: nothing is written again and no AI is called. The schema given to an AI leaves the field out, because approving is up to a person.
+
 ## Security
 
 Decks, cards, brands and templates are data written by somebody else, often by an AI.
