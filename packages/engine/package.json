@@ -1,6 +1,6 @@
 {
   "name": "@proscenio/engine",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "license": "Apache-2.0",
   "description": "Turns a deck described with cards into HTML, PDF and editable PowerPoint. Pure TypeScript, no Node APIs.",
