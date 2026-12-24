@@ -175,7 +175,9 @@ export function geometryProblems(scene: Scene, measurer: TextMeasurer, logo: Bra
   const texts = scene.elements
     .filter((e): e is TextElement => e.kind === 'text' && e.paragraphs.length > 0)
     .map((e) => ({ target: e.target ?? scene.id, area: inkArea(e, measurer) }));
-  const logos = scene.elements.filter((e) => e.kind === 'logo').map((e) => freeSpaceAround(e, logo));
+  const logos = scene.elements.flatMap((e): Rect[] =>
+    e.kind === 'logo' ? [freeSpaceAround(e, logo)] : e.kind === 'mark' ? [e] : [],
+  );
   for (const { target, area } of texts) {
     if (area.x < 0 || area.y < 0 || area.x + area.w > PAGE.width + 1 || area.y + area.h > PAGE.height + 1)
       problems.push({ target, message: 'goes out of the page' });
