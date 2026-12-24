@@ -13,6 +13,7 @@ export function dropControls<T>(value: T): T;
 export function dropControls(value: unknown): unknown {
   if (typeof value === 'string') return value.replace(BREAKS, ' ').replace(CONTROLS, '');
   if (Array.isArray(value)) return value.map((item: unknown) => dropControls(item));
-  if (value === null || Object.getPrototypeOf(value) !== Object.prototype) return value;
-  return Object.fromEntries(Object.entries(value as object).map(([key, item]) => [key, dropControls(item)]));
+  if (typeof value !== 'object' || value === null) return value;
+  if (Object.getPrototypeOf(value) !== Object.prototype) return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, dropControls(item)]));
 }
