@@ -8,6 +8,7 @@ import {
   parseTemplate,
   type OutputFormat,
 } from '@proscenio/engine';
+import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import { toEot } from '../src/render/pptx/embedded-fonts.js';
 import { decode, deckOf, fakePlatform, files, openPptx } from './helpers.js';
@@ -101,6 +102,27 @@ describe('PowerPoint', () => {
   ])('writes a native %s chart', async (type, element) => {
     const read = await openPptx(deckOf(chart({ type })));
     expect(await read(/^ppt\/charts\/chart\d+\.xml$/)).toContain(element);
+  });
+
+  it('writes XML that PowerPoint can read, whatever the texts have', async () => {
+    const strange = (text: string) => `${text} & <b> "x"\u000b\u0002`;
+    const template = { ...baseTemplate(), brand: { ...baseTemplate().brand, name: strange('Farol') } };
+    const labels = ['Site', 'Fairs', 'Stores'].map(strange);
+    const deck = {
+      ...deckOf({ ...process, title: strange('Flow'), notes: strange('Say') }, chart({ labels })),
+      title: strange('Plan'),
+    };
+    const { outputs } = await build(deck, fakePlatform, { template, files, formats: ['pptx'] });
+    const zip = await JSZip.loadAsync(outputs.pptx!);
+    const sheet = await zip.file(/\.xlsx$/)[0].async('uint8array');
+    const parts = [zip, await JSZip.loadAsync(sheet)].flatMap((file) => file.file(/\.(xml|rels)$/));
+    for (const part of parts) {
+      const xml = await part.async('string');
+      expect(xml, part.name).not.toMatch(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);)/i);
+      // eslint-disable-next-line no-control-regex
+      expect(xml, part.name).not.toMatch(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/);
+    }
+    expect(await zip.file('docProps/app.xml')!.async('string')).toContain('Farol &amp; &lt;b&gt;');
   });
 
   it('declares only the parts it has', async () => {
