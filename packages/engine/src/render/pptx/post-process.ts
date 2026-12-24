@@ -118,7 +118,7 @@ function finishSlide(
   const boxes = new Map<string, Glued>();
   let nextId = 0;
   // PptxGenJS repeats ids when a slide has a table, so every shape gets a new one.
-  const numbered = roundPictures(xml, elements).replace(
+  const numbered = roundPictures(dropEmptyTitle(xml), elements).replace(
     /<p:cNvPr id="\d+" name="([^"]*)"/g,
     (_, rawName: string) => {
       const shapeId = ++nextId;
@@ -161,9 +161,25 @@ const roundPictures = (xml: string, elements: ReadonlyMap<string, SceneElement>)
 /** "approval/flow.steps.2 #7" becomes "flow.steps.2", which is what people see in the selection pane. */
 const displayName = (name: string): string => name.replace(/ #\d+$/, '').replace(/^[^/]*\//, '') || 'Shape';
 
-/** The text that names the slide in PowerPoint's outline. A slide has at most one. */
-export const titleOf = (scene: Scene): TextElement | undefined =>
-  scene.elements.find((e): e is TextElement => e.kind === 'text' && e.role === 'title');
+/**
+ * The text that names the slide in PowerPoint's outline and for a screen reader. When the card names none, it is the
+ * largest loose text. A slide with no text has no title.
+ */
+export function titleOf(scene: Scene): TextElement | undefined {
+  const texts = scene.elements.filter((e): e is TextElement => e.kind === 'text' && e.paragraphs.length > 0);
+  const named = texts.find((e) => e.role === 'title');
+  if (named) return named;
+  const sizeOf = (e: TextElement) => Math.max(...e.paragraphs.map((p) => p.size));
+  return texts
+    .filter((e) => !e.fill && !e.border && !e.paragraphs.some((p) => p.bullet ?? p.mono))
+    .reduce<TextElement | undefined>((best, e) => (best && sizeOf(best) >= sizeOf(e) ? best : e), undefined);
+}
+
+/** PptxGenJS puts the empty title of the master in a slide without one, and PowerPoint shows "Click to add title". */
+const dropEmptyTitle = (xml: string): string =>
+  xml.replace(/<p:sp>(?:(?!<\/p:sp>).)*?<\/p:sp>/gs, (shape) =>
+    shape.includes('type="title"') && !shape.includes('<a:t>') ? '' : shape,
+  );
 
 /** PptxGenJS ignores the position of a title that uses a placeholder. */
 function placeTitle(xml: string, scene: Scene): string {

@@ -84,6 +84,32 @@ describe('PowerPoint', () => {
       expect(xml).toContain(`<a:t>${text}</a:t>`);
   });
 
+  describe('on a slide whose card names no title', () => {
+    const open = async (body: Record<string, unknown>) => {
+      const card = { ...builtInRegistry().findSlide('statement')!, id: 'own', frame: undefined, body };
+      const template = createTemplate(
+        parseTemplate({ id: 'own', name: 'Own', cards: [card] }),
+        baseTemplate(),
+      );
+      const read = await openPptx(deckOf({ card: 'own', statement: 'Clear Night' }), template);
+      const xml = await read('ppt/slides/slide1.xml');
+      return [...xml.matchAll(/<p:sp>.*?<\/p:sp>/gs)]
+        .map(([shape]) => shape)
+        .filter((s) => s.includes('<p:ph'));
+    };
+    const text = (content: string, size: number) => ({ type: 'text', paragraphs: [{ text: content, size }] });
+
+    it('makes the largest text the title', async () => {
+      const titles = await open({ type: 'stack', children: [text('Plan', 20), text('$statement', 40)] });
+      expect(titles).toHaveLength(1);
+      expect(titles[0]).toContain('<a:t>Clear Night</a:t>');
+    });
+
+    it('leaves no empty title when there is no text', async () => {
+      expect(await open({ type: 'line', color: 'text' })).toEqual([]);
+    });
+  });
+
   it('glues connectors to shapes that exist, and never repeats an id', async () => {
     const xml = await (await openPptx(deckOf(process)))('ppt/slides/slide1.xml');
     const ids = [...xml.matchAll(/<p:cNvPr id="(\d+)"/g)].map((m) => m[1]);
