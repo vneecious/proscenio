@@ -1,5 +1,5 @@
 import { emptyBlock, fixedBlock, UNBOUNDED, type LayoutContext } from '../layout/context.js';
-import type { Rect } from '../layout/scene.js';
+import { PAGE, type Rect } from '../layout/scene.js';
 import { polygon } from '../layout/shapes.js';
 import type { BlockInput, CalculationBlock } from './block.js';
 import { qrPath } from './symbols.js';
@@ -10,9 +10,15 @@ interface Picture {
   focus?: { x: number; y: number };
 }
 
-/** The object the picture is in: the item of a list when the card says so, or the props of the component. */
-const sourceOf = ({ props, settings }: BlockInput) =>
-  (typeof settings.from === 'string' ? props[settings.from] : props) as Record<string, unknown>;
+/**
+ * The object the picture is in: the one the card names, such as "photo" or "item.photo" inside a list, or the props of
+ * the component. Empty when it was not given.
+ */
+function sourceOf({ props, settings }: BlockInput): Record<string, unknown> {
+  if (typeof settings.from !== 'string') return props;
+  const inside = (value: unknown, key: string) => (value as Record<string, unknown> | undefined)?.[key];
+  return (settings.from.split('.').reduce(inside, props) ?? {}) as Record<string, unknown>;
+}
 const pathIn = ({ settings, pathOf }: BlockInput, key: string) =>
   pathOf(typeof settings.from === 'string' ? `${settings.from}.${key}` : key);
 
@@ -37,7 +43,7 @@ export function ratioOf(file: string, target: string, ctx: LayoutContext): numbe
 /** A picture with a height of its own. Unlike "image", it lines up with others whatever their proportions. */
 export const picture: CalculationBlock = {
   about:
-    'A picture in a fixed area. Settings: height (pixels), fit (fill or whole), grows (true, or up to this height), from (prop that holds it), key (field with the file), even (whole pictures of the same visual weight)',
+    'A picture in a fixed area. Settings: height (pixels), fit (fill or whole), grows (true, or up to this height), from (prop that holds it, or item.photo inside a list), key (field with the file), even (whole pictures of the same visual weight)',
   reads: [],
   measure(input, ctx) {
     const {
@@ -62,11 +68,15 @@ export const picture: CalculationBlock = {
     const common = { kind: 'image' as const, target, file, alt: alt ?? name, ...ctx.motion };
     const maxHeight = typeof grows === 'number' ? grows : grows ? UNBOUNDED : height;
     if (fit === 'fill') {
-      const radius = Math.min(ctx.sizes.corner, 16);
       return {
         height,
         maxHeight,
-        draw: (x, y, w, h) => void ctx.pen.add({ ...common, x, y, w, h, cover: true, focus, radius }),
+        draw: (x, y, w, h) => {
+          // Round corners at the edge of the page would show the background behind them.
+          const isAtEdge = x <= 0 || y <= 0 || x + w >= PAGE.width || y + h >= PAGE.height;
+          const radius = isAtEdge ? 0 : Math.min(ctx.sizes.corner, 16);
+          ctx.pen.add({ ...common, x, y, w, h, cover: true, focus, radius });
+        },
       };
     }
     const ratio = ratioOf(file, target, ctx);

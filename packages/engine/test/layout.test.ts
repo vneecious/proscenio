@@ -1,6 +1,6 @@
-import { check, PAGE } from '@proscenio/engine';
+import { baseTemplate, check, createTemplate, PAGE } from '@proscenio/engine';
 import { describe, expect, it } from 'vitest';
-import { deckOf, elementsOf, sceneOf } from './helpers.js';
+import { deckOf, elementsOf, files, sceneOf } from './helpers.js';
 
 const steps = (count: number, highlight?: number) =>
   Array.from({ length: count }, (_, i) => ({
@@ -149,5 +149,73 @@ describe('draft', () => {
     expect(draw({ status: 'draft' }).map(({ elements }) => elements.slice(0, -1))).toEqual(
       final.map(({ elements }) => elements),
     );
+  });
+});
+
+describe('pictures of a card', () => {
+  const photo = { type: 'object', fields: { file: { type: 'image' }, alt: { type: 'text', max: 20 } } };
+  const picture = (from: string, fit: string) => ({
+    type: 'draw',
+    block: 'picture',
+    settings: { from, height: 200, fit },
+  });
+  const draw = (body: unknown, items: unknown[]) => {
+    const card = {
+      format: 1,
+      kind: 'slide',
+      id: 'staff',
+      version: '1.0.0',
+      name: 'People',
+      purpose: 'Shows people.',
+      props: {
+        items: {
+          type: 'list',
+          of: { type: 'object', fields: { name: { type: 'text', max: 20 }, photo } },
+          min: 1,
+          max: 4,
+        },
+      },
+      body,
+      example: { items: [{ name: 'A name' }] },
+    };
+    const template = createTemplate({ id: 'test', name: 'Test', cards: [card] }, baseTemplate());
+    const { errors, scenes } = check(deckOf({ card: 'staff', items }), { template, files });
+    expect(errors).toEqual([]);
+    return elementsOf(scenes[0], 'image');
+  };
+  const person = { name: 'A name', photo: { file: 'a.png', alt: 'A person' } };
+
+  it('come from inside an item of a list, and may be missing', () => {
+    const body = { type: 'row', children: { each: '$items', node: picture('item.photo', 'whole') } };
+    expect(draw(body, [person, { name: 'No photo' }])).toEqual([
+      expect.objectContaining({ file: 'a.png', alt: 'A person' }),
+    ]);
+  });
+
+  it('have round corners only away from the edge of the page', () => {
+    const inside = {
+      type: 'stack',
+      pad: 60,
+      children: { each: '$items', node: picture('item.photo', 'fill') },
+    };
+    const [atEdge] = draw({ ...inside, pad: 0 }, [person]);
+    const [away] = draw(inside, [person]);
+    expect(atEdge.radius).toBe(0);
+    expect(away.radius).toBeGreaterThan(0);
+  });
+});
+
+describe('density of a table', () => {
+  it('makes room for many columns when dense', () => {
+    const names = Array.from({ length: 12 }, (_, i) => `Category ${i + 1}`);
+    const table = { columns: names, rows: [names, names] };
+    const drawn = (density: string) =>
+      elementsOf(
+        sceneOf({ card: 'data-table', title: 'Table', table: { ...table, style: { density } } }),
+        'table',
+      )[0];
+    expect(() => drawn('normal')).toThrow(/does not fit its column/);
+    const [cell] = drawn('dense').rows[1];
+    expect(cell.size).toBeGreaterThanOrEqual(12);
   });
 });

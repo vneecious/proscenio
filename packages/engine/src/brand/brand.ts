@@ -97,6 +97,9 @@ const opening = z.strictObject({
   background: background.describe('One color, or three for a vertical gradient'),
   text: color.optional().describe('The most legible one when omitted'),
   muted: color.optional(),
+  accent: color
+    .optional()
+    .describe('What stands out on this page. Lines, boxes, tables and charts are then derived for it too'),
   logo: z.enum(['onDark', 'onLight']).optional(),
   art: art.optional(),
   palette: z.string().optional().describe('Palette of the whole deck when this page opens it'),
@@ -120,6 +123,9 @@ const colors = z.strictObject({
   dark: background.optional().describe('Page background of the dark theme'),
   coverLight: background.optional(),
   coverDark: background.optional(),
+  coverAccent: color
+    .optional()
+    .describe('What stands out on the cover, the dividers and the closing, when it is not the accent'),
   lightOverrides: themeOverrides.optional().describe('Replaces derived colors, only when really needed'),
   darkOverrides: themeOverrides.optional(),
 });
@@ -232,7 +238,9 @@ export type BrandArt = z.infer<typeof art>;
 
 /** An opening page of the brand: what changes in the theme, and the artwork. */
 export interface BrandOpening {
-  theme: Pick<Theme, 'coverBackground' | 'coverText' | 'coverMuted' | 'logo'>;
+  theme: Pick<Theme, 'coverBackground' | 'coverText' | 'coverMuted' | 'logo'> & Partial<Theme>;
+  /** It has an accent, so every color of the theme is for this page, as in an ordinary one. */
+  isComplete: boolean;
   art?: BrandArt;
   /** Palette of the whole deck when this page opens it. */
   palette?: string;
@@ -275,6 +283,8 @@ export interface Theme {
   logo: LogoVersion;
   pageLogo: LogoVersion;
   accentPageLogo: LogoVersion;
+  /** Every color for the cover, the dividers and the closing, when the brand says what stands out on them. */
+  onCover?: Theme;
 }
 
 export interface BrandSizes {
@@ -345,7 +355,7 @@ const asGradient = (value: string | Gradient): Gradient =>
   Array.isArray(value) ? value : [value, value, value];
 
 function deriveTheme(
-  { accent, accentPage = accent }: BrandData['colors'],
+  { accent, accentPage = accent }: Pick<BrandData['colors'], 'accent' | 'accentPage'>,
   page: Gradient,
   cover: Gradient,
   isDark: boolean,
@@ -384,10 +394,15 @@ function deriveTheme(
   };
 }
 
+/** The colors of a page that has its own background and its own accent. */
+const derivePage = (accent: string, page: Gradient): Theme =>
+  deriveTheme({ accent }, page, page, logoOver(page[1]) === 'onDark');
+
 function createOpening({
   background,
   text,
   muted,
+  accent,
   logo,
   art,
   palette,
@@ -396,8 +411,17 @@ function createOpening({
   const coverText = text ?? textOn(page[1]);
   const isLight = contrast(coverText, '#000000') > contrast(coverText, WHITE);
   const coverMuted = muted ?? mix(coverText, page[1], 0.2);
+  const own: BrandOpening['theme'] = {
+    coverBackground: page,
+    coverText,
+    coverMuted,
+    logo: logo ?? (isLight ? 'onDark' : 'onLight'),
+  };
   return {
-    theme: { coverBackground: page, coverText, coverMuted, logo: logo ?? (isLight ? 'onDark' : 'onLight') },
+    theme: accent
+      ? { ...derivePage(accent, page), ...own, ...(text && { text }), ...(muted && { muted }) }
+      : own,
+    isComplete: accent !== undefined,
     art,
     palette,
   };
@@ -442,9 +466,16 @@ function contrastWarnings(themes: Record<ThemeMode, Theme>): string[] {
 function createThemes(colors: BrandData['colors']): Record<ThemeMode, Theme> {
   const light = asGradient(colors.light ?? WHITE);
   const dark = asGradient(colors.dark ?? mix('#0c0f13', colors.accent, 0.07));
+  const { coverAccent } = colors;
+  const withCover = (theme: Theme): Theme =>
+    coverAccent ? { ...theme, onCover: derivePage(coverAccent, theme.coverBackground) } : theme;
   return {
-    light: deriveTheme(colors, light, asGradient(colors.coverLight ?? light), false, colors.lightOverrides),
-    dark: deriveTheme(colors, dark, asGradient(colors.coverDark ?? dark), true, colors.darkOverrides),
+    light: withCover(
+      deriveTheme(colors, light, asGradient(colors.coverLight ?? light), false, colors.lightOverrides),
+    ),
+    dark: withCover(
+      deriveTheme(colors, dark, asGradient(colors.coverDark ?? dark), true, colors.darkOverrides),
+    ),
   };
 }
 

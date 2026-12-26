@@ -78,6 +78,12 @@ Put the icons of the company in `icons/`, one SVG per icon, named after it: `ico
 
 A slide card of the company asks for one by name: `"background": "night-cover"`, or `"background": { "join": ["$style.look", "-cover"], "with": "" }` to let the deck choose. Artwork is made of circles, rectangles and polygons, or of one PNG or JPEG file. In PowerPoint, each opening becomes a layout of its own.
 
+With an `accent`, an opening is a complete page: numbers and icons stand out in that color, and lines, boxes, tables and charts are derived for its background. Without one, only text and the logo change. `"colors": { "coverAccent": "#f3c000" }` does the same for the built-in cover, section and closing.
+
+```json
+"openings": { "night": { "background": "#0d0d0d", "accent": "#f3c000" } }
+```
+
 ### More than one set of colors
 
 Some companies have a second official scale, for a campaign or a product. Describe it in `palettes`, with only what changes. The rest stays as in the brand, and colors that nobody chose are derived again from the new accent:

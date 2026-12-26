@@ -225,6 +225,7 @@ function tableHtml(e: TableElement, ctx: RenderContext): string {
         'line-height': px(lineHeightOf(p)),
         'font-weight': p.weight,
         color: p.color,
+        padding: `0 ${px(e.cellPadding)}`,
         ...ruleOf(r),
       });
       return tag(
@@ -366,7 +367,7 @@ export function backgroundHtml(background: PageBackground, theme: Theme, brand: 
     return `${page}<img${attributes({ class: 'art', alt: ' ', style: css(place(art)), src: `data:image/${type};base64,${brand.assets.base64(art.file)}` })}>`;
   }
   const colorOf = (name: string | undefined) =>
-    name === undefined ? undefined : String(theme[name as keyof Theme] ?? name);
+    name === undefined ? undefined : String(theme[name as keyof Omit<Theme, 'onCover'>] ?? name);
   const shapes = art.shapes.map((s) => {
     const paint = {
       fill: colorOf(s.color) ?? 'none',
