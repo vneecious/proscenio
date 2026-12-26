@@ -192,6 +192,51 @@ describe('openings of a brand', () => {
     ]);
     expect(() => brandWith({ cover: { background: '#ffffff' } })).toThrow(/built-in/);
   });
+
+  it('with an accent, draw tables and what stands out for their own background', () => {
+    const colorful = createBrand(
+      {
+        name: 'Test',
+        colors: { accent: '#0a7d5a', coverLight: '#101820', coverAccent: '#f3c000' },
+        openings: {
+          bright: { background: '#f3c000', accent: '#102a6b' },
+          plainer: { background: '#101820' },
+        },
+      },
+      assets,
+    );
+    const page = (id: string, background: string) => ({
+      ...cover,
+      id,
+      props: {},
+      options: undefined,
+      background,
+      body: {
+        type: 'stack',
+        gap: 0,
+        children: [
+          { type: 'text', paragraphs: [{ text: 'Number', color: 'accentText' }] },
+          { type: 'use', card: 'table', with: { columns: ['A', 'B'], rows: [['1', '2']] } },
+        ],
+      },
+      example: {},
+    });
+    const names = ['bright', 'plainer', 'cover'];
+    const registry = baseTemplate().registry.extend(names.map((name) => page(`${name}-page`, name)));
+    const template = { ...baseTemplate(), brand: colorful, registry };
+    const { errors, scenes } = check(deckOf(...names.map((name) => ({ card: `${name}-page` }))), {
+      template,
+    });
+    expect(errors).toEqual([]);
+    const standsOut = scenes.map(({ elements }) =>
+      elements.flatMap((e) => (e.kind === 'text' ? [e.paragraphs[0].color] : [])),
+    );
+    expect(standsOut).toEqual([['#102a6b'], [scenes[1].theme.coverMuted], ['#f3c000']]);
+    expect(scenes.map(({ theme }) => theme.accent)).toEqual(['#102a6b', '#0a7d5a', '#f3c000']);
+    const cells = scenes.map(({ elements }) => elements.find((e) => e.kind === 'table')!.rows[1][0].color);
+    expect(cells[0]).toBe(colorful.openings.bright.theme.text);
+    expect(cells[2]).toBe('#ffffff');
+  });
 });
 
 describe('palettes of a brand', () => {

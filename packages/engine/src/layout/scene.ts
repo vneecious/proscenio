@@ -85,6 +85,8 @@ export interface TableElement extends Rect, Motion, Addressed {
   kind: 'table';
   columnWidths: number[];
   rowHeights: number[];
+  /** Space at the left and at the right of the text of a cell. */
+  cellPadding: number;
   /** The first row is the header. A row with one cell is a group title. */
   rows: Paragraph[][];
   highlight?: number;
