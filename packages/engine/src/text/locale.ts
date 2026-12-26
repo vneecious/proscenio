@@ -2,6 +2,7 @@
 
 export interface Labels {
   source: string;
+  draft: string;
   back: string;
   details: string;
   today: string;
@@ -24,6 +25,7 @@ export interface Labels {
 const LABELS: Record<string, Labels> = {
   en: {
     source: 'Source',
+    draft: 'Draft',
     back: 'Back',
     details: 'show details',
     today: 'Today',
@@ -42,6 +44,7 @@ const LABELS: Record<string, Labels> = {
   },
   pt: {
     source: 'Fonte',
+    draft: 'Rascunho',
     back: 'Voltar',
     details: 'ver detalhes',
     today: 'Hoje',
@@ -60,6 +63,7 @@ const LABELS: Record<string, Labels> = {
   },
   es: {
     source: 'Fuente',
+    draft: 'Borrador',
     back: 'Volver',
     details: 'ver detalles',
     today: 'Hoy',

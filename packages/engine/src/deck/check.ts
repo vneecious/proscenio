@@ -3,6 +3,7 @@ import { inPalette, paletteNames, unknownPalette, type Brand } from '../brand/br
 import type { Options } from '../cards/fields.js';
 import { DataValidator } from '../cards/validate-data.js';
 import type { Problem } from '../errors.js';
+import { markAsDraft } from '../layout/draft.js';
 import { PAGE, type Scene } from '../layout/scene.js';
 import { layoutSlide, type SlideEnvironment } from '../layout/slide.js';
 import type { OptionValues } from '../layout/context.js';
@@ -51,7 +52,12 @@ export function checkDeck(input: unknown, base: Template, files: DeckFiles): Che
   for (const { limit, ...problem } of findOverLimits(deck, template)) {
     (limit && template.locked.includes(limit) ? errors : warnings).push(problem);
   }
-  return { errors, warnings, scenes: errors.length ? [] : laidOut.map(({ scene }) => scene), brand };
+  if (errors.length) return { errors, warnings, scenes: [], brand };
+  const scenes = laidOut.map(({ scene }) => scene);
+  if (deck.status !== 'draft') return { errors, warnings, scenes, brand };
+  const text = new TextMeasurer(brand.metrics);
+  const language = deck.language ?? brand.language;
+  return { errors, warnings, scenes: scenes.map((scene) => markAsDraft(scene, language, text)), brand };
 }
 
 /** The choice of the deck wins, then the one of the template, then the one of the page that opens the deck. */

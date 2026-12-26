@@ -16,6 +16,8 @@ export const deckSchema = z.strictObject({
   title: z.string().min(1).max(160),
   template: z.string().optional(),
   language: z.string().optional(),
+  /** A draft has a mark on every page, in every format. Final when omitted. */
+  status: z.enum(['draft', 'final']).optional(),
   theme: theme.optional(),
   /** Another set of official colors of the brand. The one of the cover when omitted. */
   palette: z.string().optional(),

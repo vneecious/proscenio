@@ -46,7 +46,8 @@ export interface TextElement extends Rect, Motion, Addressed {
   /** An ellipse instead of a rectangle. */
   ellipse?: boolean;
   chevron?: boolean;
-  role?: 'title';
+  /** "draft" is the mark of a deck nobody approved. In HTML it is a class, so that an app can tell it from the content. */
+  role?: 'title' | 'draft';
   countUp?: boolean;
   /** Enters growing from the left, like a bar. */
   wipe?: boolean;
