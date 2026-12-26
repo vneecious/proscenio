@@ -103,7 +103,11 @@ function textHtml(e: TextElement, ctx: RenderContext): string {
   const content = e.paragraphs.map((p, i) => paragraphHtml(p, i === e.paragraphs.length - 1, e)).join('');
   return tag(
     'div',
-    { ...motionOf(e, 'text', e.wipe && 'wipe', e.role === 'draft' && 'draft'), style, ...addressOf(e.target, ctx) },
+    {
+      ...motionOf(e, 'text', e.wipe && 'wipe', e.role === 'draft' && 'draft'),
+      style,
+      ...addressOf(e.target, ctx),
+    },
     content,
   );
 }

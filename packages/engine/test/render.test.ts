@@ -69,6 +69,24 @@ describe('HTML', () => {
   });
 });
 
+describe('the mark of a draft', () => {
+  const draft = { ...deckOf(process), status: 'draft' as const, language: 'pt-BR' };
+
+  it('can be told from the content in HTML', async () => {
+    const { outputs } = await build(draft, fakePlatform, { files, formats: ['html'] });
+    expect(decode(outputs.html)).toMatch(/<div class="text draft"[^>]*><p[^>]*>Rascunho</);
+    expect(await htmlOf('html', process)).not.toContain('class="text draft"');
+  });
+
+  it('is an editable text in PowerPoint, and never the title', async () => {
+    const xml = await (await openPptx(draft))('ppt/slides/slide1.xml');
+    const shapes = [...xml.matchAll(/<p:sp>.*?<\/p:sp>/gs)].map(([shape]) => shape);
+    const marks = shapes.filter((shape) => shape.includes('<a:t>Rascunho</a:t>'));
+    expect(marks).toHaveLength(1);
+    expect(marks[0]).not.toContain('<p:ph');
+  });
+});
+
 describe('PowerPoint', () => {
   it('keeps the paragraphs of speaker notes', async () => {
     const read = await openPptx(deckOf({ ...process, notes: 'First & only\n\nLast' }));

@@ -3,9 +3,9 @@ import type { TextMeasurer } from '../text/measure.js';
 import { labelsFor } from '../text/locale.js';
 import { PAGE, type Scene, type TextElement } from './scene.js';
 
-const SIZE = 13;
-const HEIGHT = 24;
-const SIDE_PAD = 14;
+const SIZE = 16;
+const HEIGHT = 30;
+const SIDE_PAD = 18;
 
 export function markAsDraft(scene: Scene, language: string, text: TextMeasurer): Scene {
   const label = labelsFor(language).draft;
