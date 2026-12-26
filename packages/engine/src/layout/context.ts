@@ -70,7 +70,7 @@ export function colorOf(name: string, { theme, surface }: Pick<LayoutContext, 't
   if (surface === 'cover' && name === 'text') return theme.coverText;
   if (surface === 'cover' && (name === 'muted' || name === 'accentText')) return theme.coverMuted;
   if (surface === 'emphasis' && name === 'text') return theme.accentText;
-  const value = theme[name as keyof Theme];
+  const value = theme[name as keyof Omit<Theme, 'onCover'>];
   if (Array.isArray(value)) return value[1];
   return value ?? name;
 }

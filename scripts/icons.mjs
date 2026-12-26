@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { svgToIcon } from '@proscenio/cli';
 
 const ICONS =
-  'award briefcase building-2 calendar-days camera chart-column check clock code coffee credit-card dollar-sign file-text flag folder gift globe graduation-cap handshake heart house image layers leaf lightbulb link lock mail map-pin megaphone message-circle monitor moon package palette pen-tool phone play rocket search settings shield-check shopping-cart smartphone star sun target thumbs-up trending-up truck user users video zap'.split(
+  'arrow-right award barcode briefcase building-2 calendar-days camera chart-column check circle-check clock code coffee credit-card dollar-sign file-text flag folder gauge gift globe graduation-cap handshake heart house image layers leaf lightbulb link lock mail map-pin megaphone message-circle monitor moon mouse-pointer-click package package-check palette pen-tool phone play qr-code receipt refresh-cw rocket search settings shield-check shopping-basket shopping-cart smartphone star store sun target thumbs-up ticket trending-up trophy truck user users video wallet zap'.split(
     ' ',
   );
 

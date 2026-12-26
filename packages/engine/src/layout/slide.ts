@@ -23,15 +23,20 @@ export type SlideEnvironment = Omit<
   'pen' | 'problems' | 'surface' | 'available' | 'motion' | 'slideId'
 >;
 
-const surfaceOf = (background: PageBackground): Surface =>
-  background === 'accent' ? 'accentPage' : background === 'plain' ? 'page' : 'cover';
+/** A page with every color of its own is drawn as an ordinary one. */
+function surfaceOf(background: PageBackground, theme: Theme, brand: Brand): Surface {
+  if (background === 'accent') return 'accentPage';
+  if (background === 'plain') return 'page';
+  const opening = openingOf(background, brand);
+  return (opening ? opening.isComplete : theme.onCover) ? 'page' : 'cover';
+}
 
 /** The colors of the page: the ones of its opening, and the logo that is legible over its background. */
 function themeOf(background: PageBackground, theme: Theme, brand: Brand): Theme {
-  const surface = surfaceOf(background);
-  if (surface === 'page') return { ...theme, logo: theme.pageLogo };
-  if (surface === 'accentPage') return { ...theme, logo: theme.accentPageLogo };
-  return { ...theme, ...openingOf(background, brand)?.theme };
+  if (background === 'plain') return { ...theme, logo: theme.pageLogo };
+  if (background === 'accent') return { ...theme, logo: theme.accentPageLogo };
+  const opening = openingOf(background, brand);
+  return { ...theme, ...(opening ? opening.theme : theme.onCover) };
 }
 
 function openingOf(background: PageBackground, { name, openings }: Brand): BrandOpening | undefined {
@@ -76,7 +81,7 @@ function attempt(
     slideId: data.id,
     pen,
     problems,
-    surface: surfaceOf(background),
+    surface: surfaceOf(background, base.theme, base.brand),
     available: PAGE.height,
     motion: { order: 0 },
   };

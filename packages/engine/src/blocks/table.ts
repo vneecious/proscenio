@@ -3,9 +3,15 @@ import type { TableElement } from '../layout/scene.js';
 import type { Paragraph } from '../text/measure.js';
 import type { CalculationBlock } from './block.js';
 
-const CELL_PADDING = 28;
-/** Vertical padding of a row, by density. */
-const ROW_PADDING: Record<string, number> = { compact: 8, normal: 16, relaxed: 30 };
+/** Padding of a cell, both sides added, and how much smaller its text is, by density. */
+const DENSITIES = {
+  dense: { row: 6, cell: 14, smaller: 2 },
+  compact: { row: 8, cell: 28, smaller: 0 },
+  normal: { row: 16, cell: 28, smaller: 0 },
+  relaxed: { row: 30, cell: 28, smaller: 0 },
+};
+/** The smallest text a slide may have. */
+const MIN_SIZE = 12;
 
 interface TableProps {
   columns: string[];
@@ -27,11 +33,13 @@ export const table: CalculationBlock = {
     if (highlight !== undefined && highlight > rows.length)
       report('highlight', `points at row ${highlight} and the table has ${rows.length}`);
 
+    const density = DENSITIES[style.density as keyof typeof DENSITIES];
+    const size = Math.max(sizes.small - density.smaller, Math.min(sizes.small, MIN_SIZE));
     const total = widths.reduce((a, b) => a + b, 0);
     const columnWidths = columns.map((_, i) => (width * (widths[i] ?? 1)) / total);
     const cell = (value: string, color: string, weight: number): Paragraph => ({
       text: value,
-      size: sizes.small,
+      size,
       lineHeight: 1.3,
       color,
       weight,
@@ -55,11 +63,10 @@ export const table: CalculationBlock = {
       );
     });
 
-    const padding = ROW_PADDING[String(style.density)];
     const widthOf = (row: Paragraph[], c: number) =>
-      (row.length === 1 ? width : (columnWidths[c] ?? 100)) - CELL_PADDING;
+      (row.length === 1 ? width : (columnWidths[c] ?? 100)) - density.cell;
     const rowHeights = cells.map((row) =>
-      Math.ceil(Math.max(...row.map((p, c) => text.height([p], widthOf(row, c)))) + padding),
+      Math.ceil(Math.max(...row.map((p, c) => text.height([p], widthOf(row, c)))) + density.row),
     );
     for (const row of cells) {
       row.forEach((p, c) => {
@@ -88,6 +95,7 @@ export const table: CalculationBlock = {
           h: height,
           columnWidths,
           rowHeights,
+          cellPadding: density.cell / 2,
           rows: cells,
           highlight,
           rules: style.rules as TableElement['rules'],

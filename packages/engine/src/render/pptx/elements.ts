@@ -150,13 +150,14 @@ export function addTable(slide: PptxSlide, e: TableElement, name: string, fonts:
       return [solid(colors.border), solid(colors.border), solid(colors.border), solid(colors.border)];
     return [none, none, rules === 'lines' ? solid(colors.border) : none, none];
   };
+  const sidePadding = points(e.cellPadding);
   const rows = e.rows.map((row, r): TableRow => {
     const fill = fillOf(row, r);
     return row.map((p) => ({
       text: textRuns([p], fonts),
       options: {
         valign: 'middle',
-        margin: [4, 9.75, 4, 9.75].map((pt) => pt / 72) as [number, number, number, number],
+        margin: [4, sidePadding, 4, sidePadding].map((pt) => pt / 72) as [number, number, number, number],
         border: borderOf(r),
         ...(row.length === 1 ? { colspan: e.columnWidths.length } : {}),
         ...(fill ? { fill: { color: hex(fill) } } : {}),
