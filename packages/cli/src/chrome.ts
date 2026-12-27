@@ -31,6 +31,17 @@ const INSTALL_PATHS = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
 ];
 
+/**
+ * What Chrome and the scripts that open it need from the environment. It opens pages made from a deck, so it does not
+ * get the rest, which can have the keys of the program that uses this package.
+ */
+const VARIABLES =
+  /^(PATH|HOME|USER|LANG|LC_\w+|TZ|TMPDIR|TEMP|TMP|DISPLAY|XDG_\w+|FONTCONFIG_\w+|CHROMIUM_FLAGS|SYSTEMROOT|SYSTEMDRIVE|WINDIR|COMSPEC|USERPROFILE|LOCALAPPDATA|APPDATA|PROGRAM\w+(\(X86\))?)$/i;
+
+export function chromeEnvironment(environment: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(environment).filter(([name]) => VARIABLES.test(name)));
+}
+
 export function findChrome(): string {
   const inPath = (process.env.PATH ?? '')
     .split(delimiter)
@@ -67,6 +78,7 @@ async function openPage<T>(
     const { stdout } = await run(findChrome(), [...flags, ...flagsFor(folder), pathToFileURL(page).href], {
       maxBuffer: MAX_OUTPUT,
       timeout: TIMEOUT,
+      env: chromeEnvironment(process.env),
     });
     return await use(folder, stdout);
   } finally {
