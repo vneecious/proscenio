@@ -14,7 +14,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromePlatform, loadTemplate } from '@proscenio/cli';
+import { loadTemplate, withChrome } from '@proscenio/cli';
 import { build } from '@proscenio/engine';
 
 const FOLDER = 'docs/slides';
@@ -108,7 +108,7 @@ const partner = (index) =>
   `<g fill="#150a4d">${MARKS[index % MARKS.length]}<rect x="280" y="110" width="${240 + index * 20}" height="34" rx="17"/><rect x="280" y="166" width="170" height="24" rx="12" opacity=".5"/></g>`;
 
 /** What stands in for the pictures of the examples, by the name this script gives them. */
-function drawPicture(name) {
+function drawPicture(chrome, name) {
   const [card, position] = name.split('/');
   const index = parseInt(position);
   const [width, height, content] =
@@ -122,7 +122,7 @@ function drawPicture(name) {
           ? [1600, 1000, store(1600, 1000)]
           : [1600, 900, lamps(index)];
   const html = `<!DOCTYPE html><style>*{margin:0}svg{display:block}</style><svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${content}</svg>`;
-  return chromePlatform.screenshot(html, { width, height, transparent: card === 'logos' });
+  return chrome.screenshot(html, { width, height, transparent: card === 'logos' });
 }
 
 const template = loadTemplate('pirilume', 'examples');
@@ -140,12 +140,14 @@ const slides = listed.map((id) => {
   });
   return { ...JSON.parse(example), id, card: id };
 });
-const pictures = new Map(await Promise.all(names.map(async (name) => [name, await drawPicture(name)])));
-
-const { outputs, errors } = await build({ title: 'Slides', slides }, chromePlatform, {
-  template,
-  files: { read: (name) => pictures.get(name) },
-  formats: ['pdf'],
+const { outputs, errors } = await withChrome(async (chrome) => {
+  const pictures = new Map();
+  for (const name of names) pictures.set(name, await drawPicture(chrome, name));
+  return build({ title: 'Slides', slides }, chrome, {
+    template,
+    files: { read: (name) => pictures.get(name) },
+    formats: ['pdf'],
+  });
 });
 if (errors.length) throw new Error(errors.map(({ target, message }) => `${target}: ${message}`).join('\n'));
 const work = mkdtempSync(join(tmpdir(), 'proscenio-gallery-'));
