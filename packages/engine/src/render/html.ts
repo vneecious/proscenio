@@ -149,7 +149,7 @@ interface XY {
   y: number;
 }
 /** A line that stops where its arrowhead begins, and the corners of the head. */
-function straightLine(start: XY, end: XY, arrow = false): { d: string; head?: string } {
+export function straightLine(start: XY, end: XY, arrow = false): { d: string; head?: string } {
   const length = Math.hypot(end.x - start.x, end.y - start.y) || 1;
   const [ux, uy] = [(end.x - start.x) / length, (end.y - start.y) / length];
   const at = (back: number, side: number) =>

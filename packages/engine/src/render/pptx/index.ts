@@ -2,7 +2,6 @@
 import JSZip from 'jszip';
 import type { Brand, LogoVersion } from '../../brand/brand.js';
 import type { DeckFiles } from '../../deck/check.js';
-import type { Deck } from '../../deck/deck.js';
 import {
   PAGE,
   type Background,
@@ -10,10 +9,8 @@ import {
   type Scene,
   type SceneElement,
 } from '../../layout/scene.js';
-import type { Platform } from '../../platform.js';
-import { toBase64 } from '../bytes.js';
-import { artOf, backgroundColors, backgroundPage, logoPage } from '../html.js';
-import { embedPage } from '../embed.js';
+import type { Artist, Drawing } from '../../platform.js';
+import { artOf, backgroundColors } from '../html.js';
 import { imageDataUri, imageSize } from '../image.js';
 import { escape } from '../markup.js';
 import {
@@ -43,21 +40,23 @@ const MASTER_NAMES: Record<Background, string> = {
   coverPlain: 'Plain opening',
 };
 
-export interface PptxInput {
-  deck: Deck;
-  scenes: readonly Scene[];
-  brand: Brand;
-  files: DeckFiles;
-  platform: Platform;
+export interface PptxInput extends Drawing {
+  artist: Artist;
 }
 
-const pngUri = (bytes: Uint8Array) => `image/png;base64,${toBase64(bytes)}`;
+/** As PptxGenJS wants it. */
+const pictureUri = (bytes: Uint8Array) => imageDataUri(bytes).slice('data:'.length);
+/** PptxGenJS takes the extension of a background from the path, even when the bytes are here. */
+const pageFill = (bytes: Uint8Array) => {
+  const data = pictureUri(bytes);
+  return { data, path: data.startsWith('image/jpeg') ? 'background.jpg' : 'background.png' };
+};
 const masterName = (background: PageBackground): string =>
   MASTER_NAMES[background as Background] ??
   background.charAt(0).toUpperCase() + background.slice(1).replaceAll('-', ' ');
 const masterKey = ({ background, theme }: Scene) => `${background}|${theme.background.join()}`;
 
-export async function renderPptx({ files, platform, ...input }: PptxInput): Promise<Uint8Array> {
+export async function renderPptx({ files, artist, ...input }: PptxInput): Promise<Uint8Array> {
   const { deck } = input;
   const scenes = dropControls(input.scenes);
   const brand = { ...input.brand, name: dropControls(input.brand.name) };
@@ -70,9 +69,9 @@ export async function renderPptx({ files, platform, ...input }: PptxInput): Prom
   pptx.company = escape(brand.name);
   pptx.theme = { headFontFace: brand.fonts.officeHeading, bodyFontFace: brand.fonts.office };
 
-  const masters = await defineMasters(pptx, scenes, brand, platform);
-  const logos = await drawLogos(scenes, brand, platform);
-  const embeds = await drawEmbeds(scenes, brand, platform);
+  const masters = await defineMasters(pptx, scenes, brand, artist);
+  const logos = await drawLogos(scenes, brand, artist);
+  const embeds = await drawEmbeds(scenes, brand, artist);
   const elementsByName = scenes.map((scene) => new Map(scene.elements.map((e, i) => [nameOf(e, i), e])));
   for (const scene of scenes) {
     const slide = pptx.addSlide({ masterName: masters.get(masterKey(scene)) });
@@ -104,7 +103,7 @@ async function defineMasters(
   pptx: Pptx,
   scenes: readonly Scene[],
   brand: Brand,
-  platform: Platform,
+  artist: Artist,
 ): Promise<Map<string, string>> {
   const masters = new Map<string, string>();
   for (const scene of scenes) {
@@ -117,7 +116,7 @@ async function defineMasters(
     for (let copy = 2; taken.has(title); copy++) title = `${masterName(background)} ${copy}`;
     const fill = isFlat
       ? { color: hex(colors[0]) }
-      : { data: pngUri(await platform.screenshot(backgroundPage(background, theme, brand), PAGE)) };
+      : pageFill(await artist.drawBackground(background, theme, brand));
     const position = { x: inches(72), y: inches(48), w: inches(1136), h: inches(60) };
     const style = {
       margin: 0,
@@ -144,22 +143,15 @@ async function defineMasters(
 async function drawLogos(
   scenes: readonly Scene[],
   brand: Brand,
-  platform: Platform,
+  artist: Artist,
 ): Promise<Map<string, string>> {
-  const { logo } = brand;
   const drawn = new Map<string, string>();
-  if (!logo) return drawn;
+  if (!brand.logo) return drawn;
   const versions = new Set(
     scenes.filter((scene) => scene.elements.some((e) => e.kind === 'logo')).map((scene) => scene.theme.logo),
   );
-  const height = Math.round(LOGO_WIDTH / logo.ratio);
-  for (const version of versions) {
-    const page = logoPage(brand.assets.text(logo[version]), LOGO_WIDTH, height);
-    drawn.set(
-      version,
-      pngUri(await platform.screenshot(page, { width: LOGO_WIDTH, height, transparent: true })),
-    );
-  }
+  for (const version of versions)
+    drawn.set(version, pictureUri(await artist.drawLogo(version, brand, LOGO_WIDTH)));
   return drawn;
 }
 
@@ -167,14 +159,12 @@ async function drawLogos(
 async function drawEmbeds(
   scenes: readonly Scene[],
   brand: Brand,
-  platform: Platform,
+  artist: Artist,
 ): Promise<Map<SceneElement, string>> {
   const pictures = new Map<SceneElement, string>();
   for (const { elements, theme } of scenes) {
     for (const e of elements) {
-      if (e.kind !== 'embed') continue;
-      const size = { width: Math.ceil(e.w), height: Math.ceil(e.h), transparent: true };
-      pictures.set(e, pngUri(await platform.screenshot(embedPage(e, brand, theme), size)));
+      if (e.kind === 'embed') pictures.set(e, pictureUri(await artist.drawEmbed(e, theme, brand)));
     }
   }
   return pictures;

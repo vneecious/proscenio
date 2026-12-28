@@ -5,7 +5,9 @@ import { checkDeck, type CheckResult, type DeckFiles } from './deck/check.js';
 import type { Deck } from './deck/deck.js';
 import type { Problem } from './errors.js';
 import { builtInCards } from './generated/cards.js';
-import type { Platform } from './platform.js';
+import type { Scene } from './layout/scene.js';
+import type { Artist, Platform } from './platform.js';
+import { browserArtist } from './render/browser.js';
 import { toBytes } from './render/bytes.js';
 import { renderHtml, type HtmlMode } from './render/html.js';
 import { renderPptx } from './render/pptx/index.js';
@@ -51,7 +53,7 @@ export const check = (
 /** Builds the formats asked for. With errors, it builds nothing and says what must be fixed. */
 export async function build(
   input: unknown,
-  platform: Platform,
+  drawer: Platform | Artist,
   options: BuildOptions = {},
 ): Promise<BuildResult> {
   const { template = baseTemplate(), files = noFiles } = options;
@@ -59,10 +61,13 @@ export async function build(
   if (errors.length) return { errors, warnings, outputs: {} };
   const deck = input as Deck;
   const formats = options.formats ?? usefulFormats(deck);
-  const html = (mode: HtmlMode) => renderHtml({ deck, scenes, brand, files, mode });
-  const still = html('still');
+  const artist = 'drawPdf' in drawer ? drawer : browserArtist(drawer);
+  if (formats.includes('pdf') || formats.includes('pptx')) errors.push(...findUndrawable(scenes, artist));
+  if (errors.length) return { errors, warnings, outputs: {} };
+  const drawing = { deck, scenes, brand, files };
+  const html = (mode: HtmlMode) => renderHtml({ ...drawing, mode });
 
-  const overflowing = (await platform.evaluate(still)) as string[];
+  const overflowing = await artist.findOverflow(drawing);
   warnings.push(
     ...overflowing.map((target) => ({ target, message: 'the text goes out of its box on the screen' })),
   );
@@ -71,7 +76,22 @@ export async function build(
   if (formats.includes('html')) outputs.html = toBytes(html('present'));
   if (formats.includes('presenter')) outputs.presenter = toBytes(html('presenter'));
   if (formats.includes('review')) outputs.review = toBytes(html('review'));
-  if (formats.includes('pdf')) outputs.pdf = await platform.printPdf(still);
-  if (formats.includes('pptx')) outputs.pptx = await renderPptx({ deck, scenes, brand, files, platform });
+  if (formats.includes('pdf')) outputs.pdf = await artist.drawPdf(drawing);
+  if (formats.includes('pptx')) outputs.pptx = await renderPptx({ ...drawing, artist });
   return { errors, warnings, outputs };
 }
+
+/** Embeds that would be missing from the file. */
+const findUndrawable = (scenes: readonly Scene[], { embedFormats }: Artist): Problem[] =>
+  scenes.flatMap(({ id, elements }) =>
+    elements.flatMap((e) =>
+      e.kind === 'embed' && !embedFormats.includes(e.format)
+        ? [
+            {
+              target: e.target ?? id,
+              message: `is ${e.format.toUpperCase()}, which this program cannot draw. Make it as ${embedFormats.join(' or ').toUpperCase()}`,
+            },
+          ]
+        : [],
+    ),
+  );
