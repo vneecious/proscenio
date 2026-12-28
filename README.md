@@ -141,6 +141,31 @@ npm run slides -- cards                        # what can be used, and when
 npm run slides                                 # every command
 ```
 
+## In an app
+
+The command line draws with the browser of the machine. A server does not need one: `@proscenio/skia` draws the PDF and PowerPoint files by itself. While the packages are not on npm, take their files from here, after the build:
+
+```bash
+npm pack -w @proscenio/engine -w @proscenio/cli -w @proscenio/skia
+```
+
+In the app, install the three `.tgz` files with `npm install`. The drawing libraries come with the last one. Then:
+
+```ts
+import { deckFiles, loadTemplate } from '@proscenio/cli';
+import { build } from '@proscenio/engine';
+import { skiaArtist } from '@proscenio/skia';
+
+const template = loadTemplate('pirilume', folder);
+const { errors, outputs } = await build(deck, skiaArtist, {
+  template,
+  files: deckFiles(folder),
+  formats: ['pdf'],
+});
+```
+
+It does not draw embeds in HTML, only in SVG.
+
 ## Development
 
 ```bash
