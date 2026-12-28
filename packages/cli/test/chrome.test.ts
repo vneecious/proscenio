@@ -2,6 +2,9 @@ import { PNG } from 'pngjs';
 import { expect, it } from 'vitest';
 import { chromeEnvironment, withChrome } from '../src/chrome.js';
 
+// The first time that a machine opens Chrome can take many seconds, as on a new runner of the CI.
+const TIMEOUT = 60_000;
+
 it('gives Chrome what it needs to open, and no key of the program that uses the package', () => {
   const needed = { PATH: '/usr/bin', HOME: '/root', LC_ALL: 'C', FONTCONFIG_FILE: '/fonts.conf' };
   const windows = { SystemRoot: 'C:/Windows', 'ProgramFiles(x86)': 'C:/Program Files (x86)' };
@@ -26,8 +29,8 @@ it('draws many pages with one Chrome', async () => {
   expect(PNG.sync.read(Buffer.from(clear)).data[3]).toBe(0);
   expect(result).toEqual(['\u00e3 & <b>']);
   expect(Buffer.from(pdf).subarray(0, 5).toString()).toBe('%PDF-');
-});
+}, TIMEOUT);
 
 it('says what broke, and closes', async () => {
   await expect(withChrome(() => Promise.reject(new Error('it broke')))).rejects.toThrow('it broke');
-});
+}, TIMEOUT);
