@@ -6,6 +6,7 @@ import {
   createBrand,
   createTemplate,
   parseTemplate,
+  withOfficeFonts,
   type OutputFormat,
 } from '@proscenio/engine';
 import JSZip from 'jszip';
@@ -269,6 +270,14 @@ describe('fonts in PowerPoint', () => {
     [{ family: 'Figtree', file: 'figtree-latin-wght-normal.woff2' }, /not a TrueType file/],
   ])('refuses a file PowerPoint would ignore (%#)', (file, message) => {
     expect(() => brandOf({ family: 'Figtree', officeFiles: [file] })).toThrow(message);
+  });
+
+  it('takes the faces later, and then has nothing to warn about', () => {
+    const { officeFiles, ...fonts } = embedded;
+    const brand = brandOf(fonts);
+    const complete = withOfficeFonts(brand, officeFiles, brand.assets);
+    expect(complete.officeFonts).toEqual(brandOf(embedded).officeFonts);
+    expect(complete.warnings).toEqual([]);
   });
 
   it('warns when the reader may see another font', () => {

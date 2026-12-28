@@ -21,6 +21,7 @@ export {
   createBrand,
   extendBrand,
   parseBrand,
+  withOfficeFonts,
   type Brand,
   type BrandAssets,
   type BrandData,

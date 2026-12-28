@@ -11,7 +11,7 @@ import type { FamilyMetrics, FontMetrics } from '../text/measure.js';
 import { fromBase64 } from '../render/bytes.js';
 import { imageSize } from '../render/image.js';
 import { contrast, legibleOn, mix, textOn } from './colors.js';
-import { forbidsEmbedding, readOfficeFont, type OfficeFont } from './office-fonts.js';
+import { forbidsEmbedding, readOfficeFont, type OfficeFont, type OfficeFontFile } from './office-fonts.js';
 
 const INK = '#0b1016';
 const WHITE = '#ffffff';
@@ -623,9 +623,7 @@ export function createBrand(
     web: false,
     ...given,
   };
-  const officeFonts = officeFiles.map((entry) =>
-    readOfficeFont(entry, fromBase64(assets.base64(entry.file))),
-  );
+  const officeFonts = readOfficeFonts(officeFiles, assets);
   const themes = createThemes(data.colors);
   const palettes = prepareAll(data.palettes, (value) => createPalette(value, data));
   const openings = prepareAll(data.openings, createOpening);
@@ -687,6 +685,30 @@ export function extendBrand(brand: Brand, input: unknown, assets: BrandAssets): 
       ...prepareAll(result.data.marks, (value, name) => prepareMark(name, value, assets)),
     },
     warnings: [...brand.warnings, ...openingWarnings(openings)],
+  };
+}
+
+const readOfficeFonts = (files: readonly OfficeFontFile[], assets: BrandAssets): OfficeFont[] =>
+  files.map((entry) => readOfficeFont(entry, fromBase64(assets.base64(entry.file))));
+
+/**
+ * The same brand with these font files, for who brings them only when making a file. PowerPoint embeds them, and an
+ * artist without a browser writes the texts of an SVG with them.
+ */
+export function withOfficeFonts(
+  brand: Brand,
+  files: readonly OfficeFontFile[],
+  assets: Pick<BrandAssets, 'base64'>,
+): Brand {
+  const officeFonts = readOfficeFonts(files, { ...brand.assets, ...assets });
+  const old = fontWarnings(brand.fonts, brand.officeFonts);
+  return {
+    ...brand,
+    officeFonts,
+    warnings: [
+      ...brand.warnings.filter((warning) => !old.includes(warning)),
+      ...fontWarnings(brand.fonts, officeFonts),
+    ],
   };
 }
 
