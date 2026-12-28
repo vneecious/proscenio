@@ -143,3 +143,23 @@ it('finds a text that goes out of its box', async () => {
   expect(found.length).toBeGreaterThan(0);
   expect(found.every((target) => target.startsWith(scenes[1].id))).toBe(true);
 });
+
+describe('texts of a drawing', () => {
+  const svg = (inside: string) => embed('svg', `<svg viewBox="0 0 600 240">${inside}</svg>`);
+  const findCut = async (deck: Deck) => {
+    const { warnings } = await build(deck, skiaArtist, { template, files, formats: [] });
+    return warnings.map(({ target }) => target);
+  };
+
+  it('warns when one goes over the edge, where it would be cut', async () => {
+    const line = 'A long line that nobody broke, so it goes on after the edge of the drawing';
+    const cut = await findCut(svg(`<text x="20" y="60" font-size="24">${line}</text>`));
+    expect(cut).toHaveLength(1);
+    expect(cut[0]).toContain('slide-1');
+  });
+
+  it('accepts one that fits, also when a shape leaves the drawing on purpose', async () => {
+    const shape = '<circle cx="600" cy="0" r="90"/>';
+    expect(await findCut(svg(`${shape}<text x="20" y="60" font-size="24">Short</text>`))).toEqual([]);
+  });
+});

@@ -23,7 +23,7 @@ import {
 } from '@proscenio/engine';
 import { describeChart, drawChart } from './chart.js';
 import { baselineOf, familiesOf, type Families } from './fonts.js';
-import { drawSvg } from './svg.js';
+import { cutsText, drawSvg } from './svg.js';
 import { mark, type Tag } from './tags.js';
 import { drawText, layOutText, plainText } from './text.js';
 
@@ -90,6 +90,11 @@ export function measureTexts(ctx: SKRSContext2D, studio: Studio, scene: Scene): 
   for (const e of scene.elements) {
     if (e.kind === 'text') drawBox(e, page);
     if (e.kind === 'table') drawTable(e, page);
+    if (e.kind === 'embed' && e.format === 'svg') {
+      const { brand } = studio;
+      const isCut = readEmbed(e, () => cutsText(standaloneSvg(e, brand, scene.theme), brand));
+      if (isCut) studio.overflowing.add(e.target ?? scene.id);
+    }
   }
 }
 
@@ -166,8 +171,12 @@ async function drawElement(e: SceneElement, page: Page): Promise<void> {
 
 /** The SVG of an embed as a picture. */
 export function drawEmbedded(e: EmbedElement, theme: Theme, brand: Brand, width: number): Uint8Array {
+  return readEmbed(e, () => drawSvg(standaloneSvg(e, brand, theme), width, brand));
+}
+
+function readEmbed<Result>(e: EmbedElement, read: () => Result): Result {
   try {
-    return drawSvg(standaloneSvg(e, brand, theme), width, brand);
+    return read();
   } catch (error) {
     throw new InputError(`the drawing "${e.alt}" cannot be read: ${(error as Error).message}`);
   }
