@@ -13,7 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { chromePlatform, deckFiles, loadTemplate, readJson } from '@proscenio/cli';
+import { deckFiles, loadTemplate, readJson, withChrome } from '@proscenio/cli';
 import { build } from '@proscenio/engine';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
@@ -33,11 +33,13 @@ const split = (pdf: string, output: string) =>
 beforeAll(async () => {
   rmSync(RESULTS, { recursive: true, force: true });
   mkdirSync(RESULTS);
-  const { outputs } = await build(readJson('examples/launch.json'), chromePlatform, {
-    template: loadTemplate('pirilume', 'examples'),
-    files: deckFiles('examples'),
-    formats: ['pdf', 'pptx'],
-  });
+  const { outputs } = await withChrome((chrome) =>
+    build(readJson('examples/launch.json'), chrome, {
+      template: loadTemplate('pirilume', 'examples'),
+      files: deckFiles('examples'),
+      formats: ['pdf', 'pptx'],
+    }),
+  );
   writeFileSync(join(RESULTS, 'pdf.pdf'), outputs.pdf!);
   split(join(RESULTS, 'pdf.pdf'), 'pdf');
   writeFileSync(join(RESULTS, 'pptx.pptx'), outputs.pptx!);

@@ -20,7 +20,7 @@ import {
   type OutputFormat,
   type Problem,
 } from '@proscenio/engine';
-import { chromePlatform } from './chrome.js';
+import { withChrome } from './chrome.js';
 import { measureFonts } from './fonts.js';
 import { readIcons } from './icons.js';
 import { History } from './history.js';
@@ -123,7 +123,7 @@ const commands: Record<string, () => void | Promise<void>> = {
     const data = parseBrand(readJson(required(first, 'the file with the brand data')));
     const folder = required(options.out, '--out with the folder of the brand');
     const read = insideFolder(folder);
-    const metrics = await measureFonts(data, folder, chromePlatform);
+    const metrics = await withChrome((chrome) => measureFonts(data, folder, chrome));
     const assets = {
       text: (file: string) => read(file).toString('utf8'),
       base64: (file: string) => read(file).toString('base64'),
@@ -145,10 +145,9 @@ const commands: Record<string, () => void | Promise<void>> = {
     const path = required(first, 'the deck');
     const { deck, options: context } = openDeck(path);
     const folder = options.out ?? join(dirname(path), 'out');
-    const { errors, warnings, outputs } = await build(deck, chromePlatform, {
-      ...context,
-      formats: parseFormats(options.formats),
-    });
+    const { errors, warnings, outputs } = await withChrome((chrome) =>
+      build(deck, chrome, { ...context, formats: parseFormats(options.formats) }),
+    );
     if (!report(errors, warnings)) return;
     mkdirSync(folder, { recursive: true });
     for (const format of OUTPUT_FORMATS) {
