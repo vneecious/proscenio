@@ -8,7 +8,12 @@ export {
   type BuildResult,
   type OutputFormat,
 } from './engine.js';
-export type { Platform } from './platform.js';
+export type { Artist, Drawing, Platform } from './platform.js';
+/** For artists that draw the scenes without the HTML. */
+export { chartSvg, inkOf } from './render/chart-svg.js';
+export { standaloneSvg } from './render/embed.js';
+export { artOf, backgroundColors, connectionPath, straightLine } from './render/html.js';
+export { lineHeightOf, parseRuns, type Paragraph } from './text/measure.js';
 export { InputError, type Problem } from './errors.js';
 
 export {
@@ -20,7 +25,9 @@ export {
   type BrandAssets,
   type BrandData,
   type BrandMark,
+  type LogoVersion,
   type MeasuredFonts,
+  type Theme,
 } from './brand/brand.js';
 export {
   CARD_FORMAT,
@@ -51,4 +58,14 @@ export {
 } from './template/template.js';
 export { templateFromDeck } from './template/from-deck.js';
 export { PAGE, type Scene, type SceneElement } from './layout/scene.js';
+export type {
+  ChartElement,
+  EmbedElement,
+  ImageElement,
+  PageBackground,
+  PathElement,
+  Rect,
+  TableElement,
+  TextElement,
+} from './layout/scene.js';
 export { MEASURED_CHARACTERS } from './text/measure.js';

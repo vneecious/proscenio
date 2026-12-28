@@ -25,7 +25,7 @@ const write = (path, data) => {
 };
 
 try {
-  for (const name of ['engine', 'cli'])
+  for (const name of ['engine', 'cli', 'skia'])
     run('npm', ['pack', '--silent', '-w', `@proscenio/${name}`, '--pack-destination', folder], process.cwd());
   const archives = readdirSync(folder).filter((name) => name.endsWith('.tgz'));
 
@@ -63,6 +63,18 @@ try {
       throw new Error(`expected four files and got ${built.join(', ') || 'none'}\n${output}`);
   };
   expectFour('out', run('npx', ['proscenio', 'build', 'deck.json']));
+
+  writeFileSync(
+    join(folder, 'without-browser.mjs'),
+    `import { deckFiles, loadTemplate, readJson } from '@proscenio/cli';
+    import { build } from '@proscenio/engine';
+    import { skiaArtist } from '@proscenio/skia';
+    const options = { template: loadTemplate('acme', '.'), files: deckFiles('.') };
+    const { outputs } = await build(readJson('deck.json'), skiaArtist, options);
+    process.stdout.write(Object.keys(outputs).join());`,
+  );
+  const drawn = run('node', ['without-browser.mjs']);
+  if (drawn !== 'html,review,pdf,pptx') throw new Error(`the artist without a browser made ${drawn}`);
 
   run('node', ['scripts/bundle.mjs', join(folder, 'bundle')], process.cwd());
   const licenses = readFileSync(join(folder, 'bundle/LICENSES.txt'), 'utf8');

@@ -41,9 +41,9 @@ export function findUnsafeMarkup(markup: string, format: 'svg' | 'html'): string
 }
 
 /** Colors and font of the brand, under the names the card documents. */
-function variables({ fonts }: Brand, theme: Theme): string {
+function variablesOf({ fonts }: Brand, theme: Theme): Record<string, string> {
   const { accent, onAccent, accentText, text, muted, box, border, neutral } = theme;
-  const values = css({
+  return {
     '--accent': accent,
     '--on-accent': onAccent,
     '--accent-text': accentText,
@@ -54,8 +54,7 @@ function variables({ fonts }: Brand, theme: Theme): string {
     '--neutral': neutral,
     '--background': theme.background[1],
     '--font': `"${fonts.family}",Arial,sans-serif`,
-  });
-  return `:root{${values}}`;
+  };
 }
 
 /** Without animation, an element is where its own style puts it. Cards say that this must be its final state. */
@@ -64,15 +63,25 @@ const STILL = '*,*::before,*::after{animation:none!important;transition:none!imp
 function styleSheet(e: EmbedElement, brand: Brand, theme: Theme, isStill: boolean): string {
   // The fonts are most of the weight, so they go only where there is text.
   const hasText = e.format === 'html' || e.markup.includes('<text');
-  return `${hasText ? fontFaces(brand) : ''}${variables(brand, theme)}${isStill ? STILL : ''}`;
+  return `${hasText ? fontFaces(brand) : ''}:root{${css(variablesOf(brand, theme))}}${isStill ? STILL : ''}`;
+}
+
+const withNamespace = (markup: string) =>
+  markup.includes('xmlns=') ? markup : markup.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+
+/** The SVG of an embed with the values of the brand in the place of the variables, for who does not know CSS variables. */
+export function standaloneSvg({ markup }: EmbedElement, brand: Brand, theme: Theme): string {
+  const values = variablesOf(brand, theme);
+  // Inside an attribute, the double quotes of the font would end it.
+  const valueOf = (name: string) => values[name]?.replaceAll('"', "'");
+  return withNamespace(markup.trim())
+    .replace(/var\(\s*(--[\w-]+)\s*(?:,[^()]*)?\)/g, (all, name: string) => valueOf(name) ?? all)
+    .replace(/^<svg\b[^>]*>/, (root) => `${root}<style>svg{font-family:${valueOf('--font')}}</style>`);
 }
 
 function svgPicture(e: EmbedElement, styles: string): string {
-  const withNamespace = e.markup.includes('xmlns=')
-    ? e.markup
-    : e.markup.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
   const size = `width="${round(e.w)}" height="${round(e.h)}"`;
-  const svg = withNamespace
+  const svg = withNamespace(e.markup)
     .trim()
     // Without a size of its own, a picture takes the one browsers assume.
     .replace(

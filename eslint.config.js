@@ -15,6 +15,7 @@ export default tseslint.config(
           './packages/engine/tsconfig.json',
           './packages/engine/src/client/tsconfig.json',
           './packages/cli/tsconfig.json',
+          './packages/skia/tsconfig.json',
         ],
         tsconfigRootDir: import.meta.dirname,
       },
@@ -54,7 +55,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['packages/cli/**/*.ts'],
+    files: ['packages/{cli,skia}/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',

@@ -1,0 +1,27 @@
+{
+  "name": "@proscenio/skia",
+  "version": "0.8.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Draws the PDF and the pictures for PowerPoint without a browser.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "NOTICE"
+  ],
+  "scripts": {
+    "prepack": "node ../../scripts/copy-license.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@proscenio/engine": "0.8.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "pdf-lib": "^1.17.1"
+  }
+}

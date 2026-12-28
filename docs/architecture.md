@@ -14,6 +14,7 @@ flowchart LR
   scene --> html[HTML]
   scene --> pptx[PowerPoint]
   html -->|printed by Chrome| pdf[PDF]
+  scene -->|drawn by Skia, without a browser| pdf
 ```
 
 ## From a deck to a file
@@ -29,8 +30,16 @@ flowchart LR
 | ------------------- | -------------------------------------------------- | ---------------------------------------- |
 | `@proscenio/engine` | Everything above                                   | No files, no network, no Node.js, no DOM |
 | `@proscenio/cli`    | Reads and writes files, runs Chrome, keeps history | Node.js and the browser of the machine   |
+| `@proscenio/skia`   | Draws the PDF and the pictures without a browser   | Node.js and its drawing libraries        |
 
 An app or an MCP server is one more package on the same level as the CLI.
+
+## Artists
+
+The engine writes HTML and most of PowerPoint by itself. The PDF, the pictures inside a PowerPoint file and the check of the texts with the real fonts come from an `Artist`, which `build` receives. There are two:
+
+- **A browser.** The CLI opens Chrome, and the engine gives it the HTML. It draws everything, and the CLI fits in one file with nothing to install.
+- **Skia**, in `@proscenio/skia`. It draws the scenes directly, in a fraction of the time and of the memory, which is what a server needs. It does not draw embeds in HTML, and `build` refuses them with an address. See [7](adr/0007-artist-without-a-browser.md).
 
 ## Inside the engine
 
